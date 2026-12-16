@@ -10,7 +10,7 @@
     <div class="cart-layout">
         <div class="card">
             <div class="table-wrap">
-                <table class="table">
+                <table class="table cart-table">
                     <thead>
                     <tr>
                         <th><?= e__('cart.product') ?></th>
@@ -23,14 +23,14 @@
                     <tbody>
                     <?php foreach ($summary['items'] as $item): ?>
                         <tr>
-                            <td>
+                            <td class="cart-cell-product">
                                 <div class="table-product">
                                     <img src="<?= e(upload_url($item['image'])) ?>" alt="<?= e($item['name']) ?>">
                                     <a href="<?= e(url('/products/' . $item['slug'])) ?>"><?= e($item['name']) ?></a>
                                 </div>
                             </td>
-                            <td><?= e(money($item['price'])) ?></td>
-                            <td>
+                            <td class="cart-cell-price" data-label="<?= e__('cart.price') ?>"><?= e(money($item['price'])) ?></td>
+                            <td class="cart-cell-qty" data-label="<?= e__('cart.quantity') ?>">
                                 <form action="<?= e(url('/cart/update')) ?>" method="POST" class="qty-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
@@ -38,8 +38,8 @@
                                     <button type="submit" class="btn btn-sm btn-secondary"><?= e__('cart.update') ?></button>
                                 </form>
                             </td>
-                            <td><strong><?= e(money($item['line_total'])) ?></strong></td>
-                            <td>
+                            <td class="cart-cell-total" data-label="<?= e__('cart.total') ?>"><strong><?= e(money($item['line_total'])) ?></strong></td>
+                            <td class="cart-cell-remove">
                                 <form action="<?= e(url('/cart/remove')) ?>" method="POST">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
