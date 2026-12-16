@@ -46,11 +46,16 @@ a:hover { text-decoration: underline; }
 }
 
 .site-header {
-    background: var(--surface);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 20;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.site-header.is-scrolled {
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
 }
 
 .nav-bar {
@@ -305,7 +310,15 @@ a:hover { text-decoration: underline; }
     height: 190px;
     padding: 16px;
 }
-.product-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.product-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.product-card:hover .product-thumb img {
+    transform: scale(1.05);
+}
 .product-body {
     padding: 16px;
     display: flex;
@@ -836,8 +849,75 @@ a:hover { text-decoration: underline; }
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.hero,
+.auth-card,
+.alert {
+    animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.js-reveal-ready .reveal-item {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.js-reveal-ready .reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.scroll-top-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 22px;
+    z-index: 35;
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(0.92);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.scroll-top-btn.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+.scroll-top-btn:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+}
+.scroll-top-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+@media print {
+    .scroll-top-btn {
+        display: none !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
+    .js-reveal-ready .reveal-item {
+        opacity: 1;
+        transform: none;
+    }
     *, *::before, *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
