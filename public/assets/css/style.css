@@ -641,8 +641,32 @@ a:hover { text-decoration: underline; }
 }
 
 @media (max-width: 900px) {
+    .nav-bar {
+        gap: 10px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+    .brand {
+        min-width: 0;
+        flex: 1;
+        font-size: 1rem;
+        gap: 8px;
+    }
+    .brand-mark {
+        flex-shrink: 0;
+    }
+    .brand span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
     .nav-mobile-actions {
         display: flex;
+        flex-shrink: 0;
+        gap: 8px;
+    }
+    .mobile-cart-link {
+        white-space: nowrap;
     }
     .desktop-cart-link,
     .desktop-lang-switch {
@@ -774,6 +798,31 @@ a:hover { text-decoration: underline; }
     .table th, .table td {
         padding: 10px 8px;
         font-size: 0.88rem;
+    }
+}
+@media (max-width: 440px) {
+    .brand {
+        font-size: 0.92rem;
+        gap: 7px;
+    }
+    .brand-mark {
+        width: 28px;
+        height: 28px;
+        font-size: 0.92rem;
+    }
+    .nav-mobile-actions {
+        gap: 6px;
+    }
+    .lang-btn {
+        padding: 3px 6px;
+        font-size: 0.74rem;
+    }
+    .mobile-cart-link {
+        font-size: 0.85rem;
+    }
+    .nav-toggle {
+        width: 34px;
+        height: 34px;
     }
 }
 @media (max-width: 360px) {
