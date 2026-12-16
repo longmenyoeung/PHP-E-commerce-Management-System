@@ -48,7 +48,7 @@ if (file_exists($envFile)) {
         $value = isset($parts[1]) ? trim($parts[1]) : '';
         $value = trim($value, "\"'");
 
-        if ($name !== '') {
+        if ($name !== '' && !isset($_ENV[$name]) && getenv($name) === false) {
             $_ENV[$name] = $value;
             putenv($name . '=' . $value);
         }

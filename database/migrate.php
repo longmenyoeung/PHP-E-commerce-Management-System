@@ -10,7 +10,7 @@ require_once dirname(__DIR__) . '/bootstrap/app.php';
 $config = config('database');
 $dbName = $config['database'];
 
-// Create database first if it does not exist yet
+// Create database first if it does not exist yet (skip gracefully if managed user lacks CREATE DATABASE privileges)
 $serverDsn = sprintf(
     '%s:host=%s;port=%s;charset=%s',
     $config['driver'],
@@ -19,12 +19,15 @@ $serverDsn = sprintf(
     $config['charset']
 );
 
-$pdo = new PDO($serverDsn, $config['username'], $config['password'], [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-]);
-
-$pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-echo "Database '{$dbName}' ready.\n";
+try {
+    $pdo = new PDO($serverDsn, $config['username'], $config['password'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
+    $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    echo "Database '{$dbName}' ready.\n";
+} catch (Throwable $e) {
+    echo "Skipping CREATE DATABASE check ({$e->getMessage()}); connecting directly to '{$dbName}'...\n";
+}
 
 $files = glob(__DIR__ . '/migrations/*.php');
 sort($files);
