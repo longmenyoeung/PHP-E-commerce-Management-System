@@ -1,7 +1,5 @@
 <?php
 
-use App\Core\Database;
-
 return function (): void {
     $categoryMap = [];
     foreach (Database::fetchAll('SELECT id, slug FROM categories') as $cat) {

@@ -1,7 +1,5 @@
 <?php
 
-use App\Core\Database;
-
 return function (): void {
     // 1. Seed default suppliers if none exist
     $supplierCount = (int) (Database::fetch('SELECT COUNT(*) AS cnt FROM suppliers')['cnt'] ?? 0);

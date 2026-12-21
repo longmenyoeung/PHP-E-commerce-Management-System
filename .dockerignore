@@ -1,8 +1,6 @@
 .git
 .env
-vendor
 storage/logs/*.log
-storage/cache/*
 public/uploads/products/*
 tests
 PROJECT_GUIDE_KM.md

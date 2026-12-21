@@ -1,9 +1,6 @@
-/vendor/
 .env
 /storage/logs/*.log
-/storage/cache/*
 !/storage/logs/.gitkeep
-!/storage/cache/.gitkeep
 /public/uploads/products/*
 !/public/uploads/products/.gitkeep
 .DS_Store

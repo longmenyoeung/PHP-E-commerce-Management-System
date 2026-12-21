@@ -5,7 +5,7 @@
  * Usage: php database/seed.php
  */
 
-require_once dirname(__DIR__) . '/bootstrap/app.php';
+require_once dirname(__DIR__) . '/config/init.php';
 
 $seeders = [
     __DIR__ . '/seeders/UserSeeder.php',

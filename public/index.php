@@ -1,20 +1,11 @@
 <?php
 
 /**
- * Front Controller (Single Entry Point)
+ * Application Entry Point
  *
- * Every HTTP request enters here via public/.htaccess,
- * loads bootstrap/app.php, loads routes/web.php, and dispatches the Router.
+ * Loads config/init.php and dispatches the incoming HTTP request to the matching page in pages/.
  */
 
-use App\Core\Request;
-use App\Core\Router;
+require_once dirname(__DIR__) . '/config/init.php';
 
-require_once dirname(__DIR__) . '/bootstrap/app.php';
-
-$router = new Router();
-require_once dirname(__DIR__) . '/routes/web.php';
-
-$request = new Request();
-$response = $router->dispatch($request);
-$response->send();
+dispatch_route(request_method(), request_path());

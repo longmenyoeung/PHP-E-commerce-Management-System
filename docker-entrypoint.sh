@@ -13,8 +13,8 @@ if [ -n "${DB_HOST:-}" ]; then
     php /var/www/html/database/migrate.php
 
     USER_COUNT=$(php -r '
-        require "/var/www/html/bootstrap/app.php";
-        $row = \App\Core\Database::fetch("SELECT COUNT(*) AS cnt FROM users");
+        require "/var/www/html/config/init.php";
+        $row = Database::fetch("SELECT COUNT(*) AS cnt FROM users");
         echo (int) ($row["cnt"] ?? 0);
     ')
     if [ "${USER_COUNT}" = "0" ]; then

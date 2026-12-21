@@ -1,7 +1,5 @@
 <?php
 
-use App\Core\Database;
-
 return function (): void {
     $users = [
         [

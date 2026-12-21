@@ -1,7 +1,5 @@
 <?php
 
-use App\Core\Database;
-
 return function (): void {
     $categories = [
         ['name' => 'Electronics', 'slug' => 'electronics', 'description' => 'Laptops, headphones, smart gadgets, and accessories.'],

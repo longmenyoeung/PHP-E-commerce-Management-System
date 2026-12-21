@@ -5,9 +5,9 @@
  * Usage: php database/migrate.php
  */
 
-require_once dirname(__DIR__) . '/bootstrap/app.php';
+require_once dirname(__DIR__) . '/config/init.php';
 
-$config = config('database');
+$config = setting('database');
 $dbName = $config['database'];
 
 // Create database first if it does not exist yet (skip gracefully if managed user lacks CREATE DATABASE privileges)
@@ -34,7 +34,7 @@ sort($files);
 
 foreach ($files as $file) {
     $migration = require $file;
-    $conn = \App\Core\Database::connect();
+    $conn = Database::connect();
     if (is_callable($migration)) {
         $migration($conn);
     } else {
