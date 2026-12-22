@@ -134,7 +134,10 @@ require rootPath('includes/admin_header.php');
                 <div class="form-row">
                     <div class="form-group">
                         <label for="pm-sku"><?= elang('product.sku') ?></label>
-                        <input id="pm-sku" type="text" name="sku" required>
+                        <div class="sku-input-wrap">
+                            <input id="pm-sku" type="text" name="sku" placeholder="<?= elang('admin.products.sku_placeholder') ?>">
+                            <button type="button" class="sku-auto-btn" data-generate-sku data-sku-input="pm-sku" data-cat-select="pm-category" data-name-input="pm-name"><?= elang('admin.products.sku_auto') ?></button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="pm-price"><?= elang('admin.products.selling_price') ?></label>

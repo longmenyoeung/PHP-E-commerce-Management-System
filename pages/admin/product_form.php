@@ -28,6 +28,9 @@ if (requestMethod() === 'POST') {
         'is_featured' => postParam('is_featured', ''),
         'is_active' => postParam('is_active', ''),
     ];
+    if ($action !== 'update' && trim((string) $data['sku']) === '') {
+        $data['sku'] = Product::generateSku((int) $data['category_id'], (string) $data['name']);
+    }
     $imageFile = (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) ? $_FILES['image'] : null;
     $errors = Product::validate($data, $imageFile);
 
@@ -119,7 +122,10 @@ require rootPath('includes/admin_header.php');
     <div class="form-row">
         <div class="form-group">
             <label for="sku"><?= elang('product.sku') ?></label>
-            <input id="sku" type="text" name="sku" value="<?= oldInput('sku', $product['sku'] ?? '') ?>" required>
+            <div class="sku-input-wrap">
+                <input id="sku" type="text" name="sku" value="<?= oldInput('sku', $product['sku'] ?? '') ?>" placeholder="<?= elang('admin.products.sku_placeholder') ?>" <?= $isEdit ? 'required' : '' ?>>
+                <button type="button" class="sku-auto-btn" data-generate-sku data-sku-input="sku" data-cat-select="category_id" data-name-input="name"><?= elang('admin.products.sku_auto') ?></button>
+            </div>
             <?php if (!empty($errors['sku'])): ?>
                 <small class="field-error"><?= e($errors['sku']) ?></small>
             <?php endif; ?>

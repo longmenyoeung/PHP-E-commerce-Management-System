@@ -69,6 +69,9 @@ class UnitTest
         ]);
         assert(count($badProd) === 5, 'Product::validate should return 5 errors');
 
+        $genSku = Product::generateSku(0, 'Wireless Mouse');
+        assert((bool) preg_match('/^[A-Z0-9]{2,4}-[A-Z0-9]{4,6}$/', $genSku), 'Product::generateSku format invalid');
+
         $badCheckout = Order::validateCheckout([
             'shipping_name' => 'Jane',
             'shipping_phone' => '555-0100',

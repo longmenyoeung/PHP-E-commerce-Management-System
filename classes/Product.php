@@ -251,6 +251,35 @@ class Product
         );
     }
 
+    public static function generateSku(int $categoryId = 0, string $name = ''): string
+    {
+        $prefix = 'PROD';
+        if ($categoryId > 0) {
+            $category = Category::find($categoryId);
+            if ($category && !empty($category['name'])) {
+                $clean = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $category['name']));
+                if (strlen($clean) >= 2) {
+                    $prefix = substr($clean, 0, 4);
+                }
+            }
+        } elseif ($name !== '') {
+            $clean = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', $name));
+            if (strlen($clean) >= 2) {
+                $prefix = substr($clean, 0, 4);
+            }
+        }
+
+        for ($i = 0; $i < 25; $i++) {
+            $num = random_int(1000, 9999);
+            $candidate = $prefix . '-' . $num;
+            if (!Database::fetch('SELECT id FROM products WHERE sku = ?', [$candidate])) {
+                return $candidate;
+            }
+        }
+
+        return $prefix . '-' . strtoupper(bin2hex(random_bytes(3)));
+    }
+
     public static function delete(int $id): int
     {
         return Database::execute('DELETE FROM products WHERE id = ?', [$id]);

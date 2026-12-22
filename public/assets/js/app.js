@@ -450,6 +450,46 @@ document.addEventListener('keydown', function (event) {
     if (!window.AppModal) return;
     const i18n = window.APP_I18N || {};
 
+    // SKU generator helper (used by Product Modal & standalone Product Form)
+    const buildSkuCode = function (catSelect, nameInput) {
+        let prefix = 'PROD';
+        const catText = catSelect && catSelect.selectedIndex > 0
+            ? (catSelect.options[catSelect.selectedIndex].text || '')
+            : '';
+        const cleanCat = catText.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        if (cleanCat.length >= 2) {
+            prefix = cleanCat.slice(0, 4);
+        } else if (nameInput && nameInput.value) {
+            const cleanName = nameInput.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            if (cleanName.length >= 2) prefix = cleanName.slice(0, 4);
+        }
+
+        const existingSkus = new Set();
+        document.querySelectorAll('table code').forEach(function (el) {
+            existingSkus.add((el.textContent || '').trim().toUpperCase());
+        });
+
+        for (let i = 0; i < 20; i++) {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            const candidate = prefix + '-' + num;
+            if (!existingSkus.has(candidate)) {
+                return candidate;
+            }
+        }
+        return prefix + '-' + String(Date.now()).slice(-4);
+    };
+
+    document.addEventListener('click', function (event) {
+        const genBtn = event.target.closest('[data-generate-sku]');
+        if (!genBtn) return;
+        const skuInput = document.getElementById(genBtn.getAttribute('data-sku-input'));
+        const catSelect = document.getElementById(genBtn.getAttribute('data-cat-select'));
+        const nameInput = document.getElementById(genBtn.getAttribute('data-name-input'));
+        if (!skuInput) return;
+        skuInput.value = buildSkuCode(catSelect, nameInput);
+        delete skuInput.dataset.manualSku;
+    });
+
     // 1. Product Add / Edit Popup Modal
     const prodModal = document.getElementById('product-modal');
     if (prodModal) {
@@ -459,10 +499,29 @@ document.addEventListener('keydown', function (event) {
         const previewWrap = document.getElementById('pm-image-preview-wrap');
         const previewImg = document.getElementById('pm-image-preview');
         const fileInput = document.getElementById('pm-image');
+        const pmSku = document.getElementById('pm-sku');
+        const pmCategory = document.getElementById('pm-category');
+        const pmName = document.getElementById('pm-name');
         const storeUrl = form.getAttribute('data-store-url');
+        let currentModalMode = 'create';
+
+        if (pmSku) {
+            pmSku.addEventListener('input', function () {
+                pmSku.dataset.manualSku = pmSku.value.trim() !== '' ? '1' : '';
+            });
+        }
+        if (pmCategory && pmSku) {
+            pmCategory.addEventListener('change', function () {
+                if (currentModalMode === 'create' && !pmSku.dataset.manualSku) {
+                    pmSku.value = buildSkuCode(pmCategory, pmName);
+                }
+            });
+        }
 
         const openProductModal = function (mode, data) {
             form.reset();
+            currentModalMode = mode === 'edit' ? 'edit' : 'create';
+            if (pmSku) delete pmSku.dataset.manualSku;
             if (mode === 'edit' && data) {
                 titleEl.textContent = i18n.editProductTitle || 'Edit Product';
                 submitBtn.textContent = i18n.updateProductBtn || 'Update Product';
@@ -470,6 +529,7 @@ document.addEventListener('keydown', function (event) {
                 document.getElementById('pm-name').value = data.name || '';
                 document.getElementById('pm-category').value = data.category_id || '';
                 document.getElementById('pm-sku').value = data.sku || '';
+                if (pmSku) pmSku.dataset.manualSku = '1';
                 document.getElementById('pm-price').value = data.price || '0.00';
                 document.getElementById('pm-cost').value = data.cost_price || '0.00';
                 document.getElementById('pm-stock').value = data.stock ?? '0';
@@ -486,6 +546,7 @@ document.addEventListener('keydown', function (event) {
                 titleEl.textContent = i18n.addProductTitle || 'Add New Product';
                 submitBtn.textContent = i18n.createProductBtn || 'Create Product';
                 form.action = storeUrl;
+                if (pmSku) pmSku.value = buildSkuCode(pmCategory, pmName);
                 document.getElementById('pm-featured').checked = false;
                 document.getElementById('pm-active').checked = true;
                 if (previewWrap) previewWrap.hidden = true;
