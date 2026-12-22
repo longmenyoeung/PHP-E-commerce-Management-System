@@ -396,7 +396,7 @@ document.addEventListener('click', function (event) {
     onScroll();
 
     // Smoothly reveal cards/sections as they enter the viewport
-    const targets = document.querySelectorAll('.trust-strip, .category-card, .product-card, .spotlight-card, .promo-banner, .stat-card, .chart-card, .admin-grid > .card');
+    const targets = document.querySelectorAll('.trust-strip, .section-header, .category-card, .product-card, .spotlight-card, .promo-banner, .product-detail, .stat-card, .chart-card, .admin-grid > .card');
     if (!targets.length || prefersReduced || !('IntersectionObserver' in window)) {
         return;
     }
@@ -414,7 +414,7 @@ document.addEventListener('click', function (event) {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: 0.06, rootMargin: '0px 0px -16px 0px' });
 
     targets.forEach(function (el) {
         observer.observe(el);

@@ -30,6 +30,10 @@ body {
     overflow-x: hidden;
 }
 
+body.lang-km,
+body.lang-km * {
+    letter-spacing: 0 !important;
+}
 body.lang-km {
     font-family: "Khmer OS Siemreap", "Khmer OS Seamreap", "Siemreap", "Noto Sans Khmer", "Times New Roman", Times, sans-serif;
     line-height: 1.75;
@@ -41,12 +45,53 @@ body.lang-km h4 {
     line-height: 1.55;
 }
 body.lang-km .hero-eyebrow,
-body.lang-km .admin-nav-label {
-    letter-spacing: 0;
+body.lang-km .admin-nav-label,
+body.lang-km .table th {
     text-transform: none;
 }
 body.lang-km .btn {
-    line-height: 1.45;
+    line-height: 1.5;
+}
+body.lang-km .btn-sm {
+    font-size: 0.88rem;
+}
+body.lang-km .top-announce {
+    font-size: 0.9rem;
+    line-height: 1.75;
+}
+body.lang-km .lang-btn {
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+body.lang-km .hero-eyebrow,
+body.lang-km .promo-tag,
+body.lang-km .product-badge,
+body.lang-km .tag,
+body.lang-km .footer-badge {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+body.lang-km .hero-mini-meta strong {
+    -webkit-line-clamp: 2;
+    line-height: 1.52;
+    font-size: 0.9rem;
+}
+body.lang-km .trust-item small,
+body.lang-km .category-meta p,
+body.lang-km .category-arrow,
+body.lang-km .product-cat,
+body.lang-km .spotlight-desc,
+body.lang-km .footer-bottom,
+body.lang-km .table th {
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+body.lang-km .spotlight-body h3,
+body.lang-km .product-body h3,
+body.lang-km .promo-banner-copy h3 {
+    line-height: 1.52;
 }
 
 button, input, select, textarea {
@@ -66,8 +111,8 @@ a:hover { text-decoration: underline; }
 .top-announce {
     background: var(--ink);
     color: #f9fafb;
-    font-size: 0.78rem;
-    letter-spacing: 0.01em;
+    font-size: 0.82rem;
+    line-height: 1.65;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .top-announce-inner {
@@ -76,8 +121,8 @@ a:hover { text-decoration: underline; }
     justify-content: center;
     gap: 14px;
     flex-wrap: wrap;
-    padding-top: 7px;
-    padding-bottom: 7px;
+    padding-top: 8px;
+    padding-bottom: 8px;
     text-align: center;
 }
 .top-announce-sep {
@@ -1410,7 +1455,10 @@ body.lang-km .hero h1 {
         font-size: 1.5rem;
     }
     .top-announce {
-        font-size: 0.72rem;
+        font-size: 0.78rem;
+    }
+    body.lang-km .top-announce {
+        font-size: 0.86rem;
     }
     .top-announce span:nth-child(n+4) {
         display: none;
@@ -1488,20 +1536,156 @@ body.lang-km .hero h1 {
 }
 
 @keyframes fadeSlideUp {
-    from { opacity: 0; transform: translateY(10px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroPortraitIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes heroFloatA {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+@keyframes heroFloatB {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+}
+
+@keyframes heroGlowPulse {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes cardEnter {
+    from { opacity: 0; transform: translateY(10px) scale(0.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .hero,
 .auth-card,
 .alert {
-    animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fadeSlideUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-eyebrow {
+    animation: fadeSlideUp 0.45s 0.04s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero h1 {
+    animation: fadeSlideUp 0.5s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-subtitle {
+    animation: fadeSlideUp 0.5s 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-actions {
+    animation: fadeSlideUp 0.5s 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-portrait-frame {
+    animation: heroPortraitIn 0.6s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-glow {
+    animation: heroGlowPulse 7s ease-in-out infinite;
+}
+
+@media (min-width: 961px) {
+    .float-pos-0 {
+        animation: cardEnter 0.5s 0.22s both, heroFloatA 4.8s 0.75s ease-in-out infinite;
+    }
+    .float-pos-1 {
+        animation: cardEnter 0.5s 0.32s both, heroFloatB 5.4s 0.85s ease-in-out infinite;
+    }
+    .float-pos-2 {
+        animation: cardEnter 0.5s 0.42s both, heroFloatB 5.1s 0.95s ease-in-out infinite;
+    }
+    .float-pos-3 {
+        animation: cardEnter 0.5s 0.52s both, heroFloatA 4.6s 1.05s ease-in-out infinite;
+    }
+    .hero-mini-card:hover {
+        animation-play-state: paused;
+        transform: translateY(-4px) scale(1.02);
+    }
+}
+
+/* Front page interactive hover polish */
+.btn-accent,
+.btn-white {
+    position: relative;
+    overflow: hidden;
+}
+.btn-accent::after,
+.btn-white::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+    transform: translateX(-110%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+.btn-accent:hover::after,
+.btn-white:hover::after {
+    transform: translateX(110%);
+}
+.btn-accent:hover {
+    transform: translateY(-2px);
+}
+.btn-icon-cart:hover {
+    transform: scale(1.08);
+}
+.btn-icon-cart svg {
+    transition: transform 0.18s ease;
+}
+.btn-icon-cart:hover svg {
+    transform: translateX(1px) rotate(-6deg);
+}
+
+.trust-item {
+    transition: transform 0.2s ease;
+}
+.trust-icon {
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.trust-item:hover {
+    transform: translateY(-2px);
+}
+.trust-item:hover .trust-icon {
+    background: #ffedd5;
+    color: var(--accent);
+    transform: scale(1.08);
+}
+
+.category-arrow {
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+.category-card:hover .category-arrow {
+    transform: translateX(4px);
+}
+
+.spotlight-thumb img,
+.promo-banner-media img {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spotlight-card:hover .spotlight-thumb img {
+    transform: scale(1.07);
+}
+.promo-banner {
+    transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+.promo-banner:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px rgba(17, 24, 39, 0.14);
+}
+.promo-banner:hover .promo-banner-media img {
+    transform: scale(1.07) rotate(-2deg);
 }
 
 .js-reveal-ready .reveal-item {
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(16px);
+    transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .js-reveal-ready .reveal-item.is-visible {
     opacity: 1;

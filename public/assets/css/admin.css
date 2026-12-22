@@ -850,3 +850,35 @@
         align-items: stretch;
     }
 }
+
+/* Khmer typography clarity across all Admin Panel pages */
+body.lang-km .admin-brand-title {
+    line-height: 1.48;
+}
+body.lang-km .admin-brand small,
+body.lang-km .admin-nav-label,
+body.lang-km .admin-user-meta small,
+body.lang-km .stat-sub,
+body.lang-km .chart-summary-item small,
+body.lang-km .chart-legend,
+body.lang-km .income-filter-field label,
+body.lang-km .order-summary-item small,
+body.lang-km .admin-body .table th {
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+body.lang-km .admin-user-meta {
+    line-height: 1.45;
+}
+body.lang-km .admin-topbar h1 {
+    line-height: 1.5;
+    padding: 2px 0;
+}
+body.lang-km .admin-nav a {
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+body.lang-km .chart-tab {
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
