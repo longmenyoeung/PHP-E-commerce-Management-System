@@ -119,20 +119,44 @@ document.addEventListener('click', function (event) {
     toggle.setAttribute('aria-label', show ? (i18n.hide || 'Hide password') : (i18n.show || 'Show password'));
 });
 
-// Storefront mobile navigation toggle
+// Storefront mobile navigation toggle & account dropdown menu
 document.addEventListener('click', function (event) {
     const navToggle = event.target.closest('[data-nav-toggle]');
-    if (!navToggle) {
+    if (navToggle) {
+        const panel = document.getElementById('site-nav-panel');
+        if (!panel) return;
+        const isOpen = panel.classList.toggle('is-open');
+        navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         return;
     }
 
-    const panel = document.getElementById('site-nav-panel');
-    if (!panel) {
+    const accountToggle = event.target.closest('[data-account-toggle]');
+    if (accountToggle) {
+        const wrap = accountToggle.closest('[data-account-menu]');
+        const dropdown = wrap ? wrap.querySelector('.nav-account-dropdown') : null;
+        if (!dropdown) return;
+        const willOpen = dropdown.hidden;
+        dropdown.hidden = !willOpen;
+        accountToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
         return;
     }
 
-    const isOpen = panel.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (!event.target.closest('[data-account-menu]')) {
+        document.querySelectorAll('.nav-account-dropdown:not([hidden])').forEach(function (dd) {
+            dd.hidden = true;
+            const btn = dd.parentElement ? dd.parentElement.querySelector('[data-account-toggle]') : null;
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+    }
+});
+
+document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('.nav-account-dropdown:not([hidden])').forEach(function (dd) {
+        dd.hidden = true;
+        const btn = dd.parentElement ? dd.parentElement.querySelector('[data-account-toggle]') : null;
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
 });
 
 // Admin mobile sidebar drawer

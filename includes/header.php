@@ -45,7 +45,9 @@ $jsI18n = [
                 <a href="<?= e(siteUrl('/lang/km')) ?>" class="lang-btn <?= $locale === 'km' ? 'active' : '' ?>"><?= elang('lang.khmer') ?></a>
             </div>
             <a href="<?= e(siteUrl('/cart')) ?>" class="cart-link mobile-cart-link" aria-label="<?= elang('nav.cart') ?>">
-                <?= elang('nav.cart') ?> <span class="badge"><?= (int) $cartCount ?></span>
+                <svg class="mobile-cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+                <span class="mobile-cart-label"><?= elang('nav.cart') ?></span>
+                <span class="badge"><?= (int) $cartCount ?></span>
             </a>
             <button
                 type="button"
@@ -63,8 +65,12 @@ $jsI18n = [
 
         <div class="nav-panel" id="site-nav-panel">
             <form class="nav-search" action="<?= e(siteUrl('/products')) ?>" method="GET">
-                <input type="text" name="search" placeholder="<?= elang('nav.search_placeholder') ?>" value="<?= e($search ?? '') ?>">
-                <button type="submit"><?= elang('nav.search') ?></button>
+                <input type="text" name="search" placeholder="<?= elang('nav.search_placeholder') ?>" value="<?= e($search ?? '') ?>" aria-label="<?= elang('nav.search') ?>">
+                <button type="submit" aria-label="<?= elang('nav.search') ?>" title="<?= elang('nav.search') ?>">
+                    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
             </form>
 
             <nav class="nav-links">
@@ -75,14 +81,29 @@ $jsI18n = [
                 </a>
 
                 <?php if ($user): ?>
-                    <a href="<?= e(siteUrl('/orders')) ?>"><?= elang('nav.orders') ?></a>
-                    <?php if (isAdmin()): ?>
-                        <a href="<?= e(siteUrl('/admin')) ?>" class="btn-outline"><?= elang('nav.admin') ?></a>
-                    <?php endif; ?>
-                    <form action="<?= e(siteUrl('/logout')) ?>" method="POST" class="inline-form">
-                        <?= csrfInput() ?>
-                        <button type="submit" class="link-btn"><?= elang('nav.logout_user', ['name' => $user['name']]) ?></button>
-                    </form>
+                    <div class="nav-account" data-account-menu>
+                        <button type="button" class="nav-account-btn" data-account-toggle aria-expanded="false" aria-haspopup="true">
+                            <span class="nav-account-avatar"><?= e(strtoupper(substr($user['name'], 0, 1))) ?></span>
+                            <span class="nav-account-name"><?= e($user['name']) ?></span>
+                            <svg class="nav-account-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                            </svg>
+                        </button>
+                        <div class="nav-account-dropdown" hidden>
+                            <div class="nav-account-header">
+                                <strong><?= e($user['name']) ?></strong>
+                                <small class="muted"><?= e($user['email']) ?></small>
+                            </div>
+                            <a href="<?= e(siteUrl('/orders')) ?>" class="nav-account-item"><?= elang('nav.orders') ?></a>
+                            <?php if (isAdmin()): ?>
+                                <a href="<?= e(siteUrl('/admin')) ?>" class="nav-account-item nav-account-item--admin"><?= elang('footer.admin_dashboard') ?></a>
+                            <?php endif; ?>
+                            <form action="<?= e(siteUrl('/logout')) ?>" method="POST">
+                                <?= csrfInput() ?>
+                                <button type="submit" class="nav-account-item nav-account-item--logout"><?= elang('nav.logout') ?></button>
+                            </form>
+                        </div>
+                    </div>
                 <?php else: ?>
                     <a href="<?= e(siteUrl('/login')) ?>"><?= elang('nav.sign_in') ?></a>
                     <a href="<?= e(siteUrl('/register')) ?>" class="btn btn-sm btn-accent"><?= elang('nav.sign_up') ?></a>

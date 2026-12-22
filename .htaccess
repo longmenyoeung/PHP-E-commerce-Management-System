@@ -1,14 +1,17 @@
-# Block direct browser access when web root points to project folder instead of public/
+# Disable directory listing and protect internal source/config files
 Options -Indexes
 
-# Block all hidden dotfiles (.env, .git, etc.)
 <FilesMatch "^\.">
     Require all denied
 </FilesMatch>
 
-# Block internal source, config, SQL, logs, and docs from direct HTTP access
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^(classes|config|includes|lang|pages|sql|storage|tests)/ - [F,L]
+
+    # Block direct browser access to internal source, config, SQL, logs, and docs
+    RewriteRule ^(classes|config|includes|lang|pages|sql|storage|tests)(/|$) - [F,L]
     RewriteRule ^(Dockerfile|docker-entrypoint\.sh|.*\.md)$ - [F,L]
+
+    # Redirect project root URL to public/ cleanly (fixes 403 on WAMP when /public is omitted)
+    RewriteRule ^$ %{REQUEST_URI}public/ [R=302,L]
 </IfModule>
