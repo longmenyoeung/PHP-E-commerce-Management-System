@@ -31,7 +31,7 @@ require rootPath('includes/header.php');
     <div class="card">
         <h3><?= elang('orders.items') ?></h3>
         <div class="table-wrap">
-            <table class="table">
+            <table class="table order-items-table">
                 <thead>
                 <tr>
                     <th><?= elang('cart.product') ?></th>
@@ -43,10 +43,10 @@ require rootPath('includes/header.php');
                 <tbody>
                 <?php foreach ($items as $item): ?>
                     <tr>
-                        <td><?= e($item['product_name']) ?></td>
-                        <td><?= e(formatMoney($item['unit_price'])) ?></td>
-                        <td><?= (int) $item['quantity'] ?></td>
-                        <td><strong><?= e(formatMoney($item['line_total'])) ?></strong></td>
+                        <td class="order-item-name" data-label="<?= elang('cart.product') ?>"><strong><?= e($item['product_name']) ?></strong></td>
+                        <td class="order-item-price" data-label="<?= elang('orders.unit_price') ?>"><?= e(formatMoney($item['unit_price'])) ?></td>
+                        <td class="order-item-qty" data-label="<?= elang('orders.qty') ?>">&times;<?= (int) $item['quantity'] ?></td>
+                        <td class="order-item-total" data-label="<?= elang('orders.line_total') ?>"><strong><?= e(formatMoney($item['line_total'])) ?></strong></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
