@@ -10,7 +10,7 @@ class Category
     public static function all(): array
     {
         return Database::fetchAll(
-            'SELECT c.*, COUNT(p.id) AS product_count
+            'SELECT c.*, COUNT(p.id) AS product_count, MAX(p.image) AS preview_image
              FROM categories c
              LEFT JOIN products p ON p.category_id = c.id AND p.is_active = 1
              GROUP BY c.id

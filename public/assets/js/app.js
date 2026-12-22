@@ -303,7 +303,7 @@ document.addEventListener('click', function (event) {
     onScroll();
 
     // Smoothly reveal cards/sections as they enter the viewport
-    const targets = document.querySelectorAll('.category-card, .product-card, .stat-card, .chart-card, .admin-grid > .card');
+    const targets = document.querySelectorAll('.trust-strip, .category-card, .product-card, .spotlight-card, .promo-banner, .stat-card, .chart-card, .admin-grid > .card');
     if (!targets.length || prefersReduced || !('IntersectionObserver' in window)) {
         return;
     }

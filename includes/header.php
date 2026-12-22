@@ -21,7 +21,17 @@ $jsI18n = [
     <title><?= e($title ?? $appName) ?> - <?= e($appName) ?></title>
     <link rel="stylesheet" href="<?= e(assetUrl('css/style.css')) ?>?v=<?= (int) $styleVer ?>">
 </head>
-<body class="lang-<?= e($locale) ?>">
+<body class="storefront-body lang-<?= e($locale) ?>">
+<div class="top-announce">
+    <div class="container top-announce-inner">
+        <span><?= elang('promo.free_shipping', ['amount' => formatMoney(FREE_SHIPPING_THRESHOLD)]) ?></span>
+        <span class="top-announce-sep" aria-hidden="true">&bull;</span>
+        <span><?= elang('promo.new_arrivals') ?></span>
+        <span class="top-announce-sep" aria-hidden="true">&bull;</span>
+        <span><?= elang('promo.secure_pay') ?></span>
+    </div>
+</div>
+
 <header class="site-header">
     <div class="container nav-bar">
         <a class="brand" href="<?= e(siteUrl('/')) ?>">
@@ -58,6 +68,7 @@ $jsI18n = [
             </form>
 
             <nav class="nav-links">
+                <a href="<?= e(siteUrl('/')) ?>"><?= elang('footer.home') ?></a>
                 <a href="<?= e(siteUrl('/products')) ?>"><?= elang('nav.shop') ?></a>
                 <a href="<?= e(siteUrl('/cart')) ?>" class="cart-link desktop-cart-link">
                     <?= elang('nav.cart') ?> <span class="badge"><?= (int) $cartCount ?></span>
@@ -74,7 +85,7 @@ $jsI18n = [
                     </form>
                 <?php else: ?>
                     <a href="<?= e(siteUrl('/login')) ?>"><?= elang('nav.sign_in') ?></a>
-                    <a href="<?= e(siteUrl('/register')) ?>" class="btn btn-sm"><?= elang('nav.sign_up') ?></a>
+                    <a href="<?= e(siteUrl('/register')) ?>" class="btn btn-sm btn-accent"><?= elang('nav.sign_up') ?></a>
                 <?php endif; ?>
 
                 <div class="lang-switch desktop-lang-switch" role="group" aria-label="Language">

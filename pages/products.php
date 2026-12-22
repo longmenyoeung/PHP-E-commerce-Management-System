@@ -69,12 +69,17 @@ require rootPath('includes/header.php');
         <?php else: ?>
             <div class="product-grid">
                 <?php foreach ($products as $product): ?>
-                    <article class="product-card card">
+                    <article class="product-card product-card--studio card">
                         <a href="<?= e(siteUrl('/products/' . $product['slug'])) ?>" class="product-thumb">
+                            <?php if ((int) $product['stock'] <= 0): ?>
+                                <span class="product-badge product-badge--danger"><?= elang('home.out_of_stock') ?></span>
+                            <?php elseif (!empty($product['is_featured'])): ?>
+                                <span class="product-badge product-badge--dark"><?= elang('home.featured_badge') ?></span>
+                            <?php endif; ?>
                             <img src="<?= e(uploadUrl($product['image'])) ?>" alt="<?= e($product['name']) ?>">
                         </a>
                         <div class="product-body">
-                            <small class="muted"><?= e($product['category_name']) ?></small>
+                            <small class="product-cat muted"><?= e($product['category_name']) ?></small>
                             <h3>
                                 <a href="<?= e(siteUrl('/products/' . $product['slug'])) ?>"><?= e($product['name']) ?></a>
                             </h3>
@@ -85,7 +90,10 @@ require rootPath('includes/header.php');
                                         <?= csrfInput() ?>
                                         <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
                                         <input type="hidden" name="quantity" value="1">
-                                        <button type="submit" class="btn btn-sm"><?= elang('home.add_to_cart') ?></button>
+                                        <button type="submit" class="btn btn-icon-cart" title="<?= elang('home.add_to_cart') ?>" aria-label="<?= elang('home.add_to_cart') ?>: <?= e($product['name']) ?>">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 5h12M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+                                            <span class="btn-icon-label"><?= elang('home.add_to_cart') ?></span>
+                                        </button>
                                     </form>
                                 <?php else: ?>
                                     <span class="tag tag-danger"><?= elang('home.out_of_stock') ?></span>

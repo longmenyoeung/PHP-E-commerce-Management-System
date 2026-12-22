@@ -30,7 +30,7 @@ class User
     {
         return Database::insert(
             'INSERT INTO users (name, email, password, role, phone, address, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
+            VALUES (?, ?, ?, ?, ?, ?, ?)',
             [
                 $data['name'],
                 $data['email'],
