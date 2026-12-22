@@ -113,6 +113,13 @@ function routeRequest(string $method, string $path): int
             }
             break;
 
+        case '/admin/orders/poll':
+            if ($method === 'GET') {
+                require rootPath('pages/admin/orders_poll.php');
+                return http_response_code() ?: 200;
+            }
+            break;
+
         case '/admin/users':
             if ($method === 'GET') {
                 require rootPath('pages/admin/users.php');

@@ -657,3 +657,179 @@ document.addEventListener('keydown', function (event) {
         });
     }
 })();
+
+// Admin Live Order Alert (counts open orders until delivered/cancelled + plays Web Audio chime)
+(function () {
+    const badge = document.getElementById('admin-orders-badge');
+    const i18n = window.APP_I18N || {};
+    if (!badge || !i18n.ordersPollUrl) {
+        return;
+    }
+
+    const menuDot = document.getElementById('admin-menu-dot');
+    const soundBtn = document.getElementById('admin-sound-toggle');
+    const toast = document.getElementById('admin-order-toast');
+    const toastMeta = document.getElementById('admin-order-toast-meta');
+    const toastLink = document.getElementById('admin-order-toast-link');
+    const toastClose = document.getElementById('admin-order-toast-close');
+
+    const SOUND_KEY = 'shoplite_admin_order_sound';
+    const SEEN_ID_KEY = 'shoplite_admin_seen_order_id';
+    let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'off';
+    let audioCtx = null;
+    let toastTimer = null;
+
+    let lastSeenId = Number(badge.getAttribute('data-latest-order-id') || 0);
+    const storedSeen = Number(sessionStorage.getItem(SEEN_ID_KEY) || 0);
+    if (storedSeen > lastSeenId && lastSeenId > 0) {
+        // Keep lastSeenId synced to initial snapshot so page refresh doesn't loop
+    } else if (storedSeen > 0 && lastSeenId > storedSeen) {
+        lastSeenId = storedSeen;
+    } else if (lastSeenId > 0) {
+        sessionStorage.setItem(SEEN_ID_KEY, String(lastSeenId));
+    }
+
+    const ensureAudioContext = function () {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) {
+            audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+    };
+
+    const playOrderChime = function () {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [659.25, 830.61, 987.77, 1318.51];
+        notes.forEach(function (freq, idx) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.11 + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.34);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.36);
+        });
+    };
+
+    const syncSoundBtn = function () {
+        if (!soundBtn) return;
+        soundBtn.classList.toggle('is-muted', !soundEnabled);
+        soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        const label = soundEnabled ? (i18n.soundOn || 'Order sound alert: ON') : (i18n.soundOff || 'Order sound alert: MUTED');
+        soundBtn.title = label;
+        soundBtn.setAttribute('aria-label', label);
+        const onIcon = soundBtn.querySelector('.sound-icon-on');
+        const offIcon = soundBtn.querySelector('.sound-icon-off');
+        if (onIcon) onIcon.hidden = !soundEnabled;
+        if (offIcon) offIcon.hidden = soundEnabled;
+    };
+
+    if (soundBtn) {
+        soundBtn.addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem(SOUND_KEY, soundEnabled ? 'on' : 'off');
+            syncSoundBtn();
+            if (soundEnabled) {
+                playOrderChime();
+            }
+        });
+        syncSoundBtn();
+    }
+
+    const unlockOnce = function () {
+        if (soundEnabled) ensureAudioContext();
+        document.removeEventListener('pointerdown', unlockOnce);
+        document.removeEventListener('keydown', unlockOnce);
+    };
+    document.addEventListener('pointerdown', unlockOnce, { passive: true });
+    document.addEventListener('keydown', unlockOnce, { passive: true });
+
+    if (toastClose && toast) {
+        toastClose.addEventListener('click', function () {
+            toast.hidden = true;
+        });
+    }
+
+    const showOrderToast = function (order) {
+        if (!toast || !order) return;
+        if (toastMeta) {
+            toastMeta.textContent = (order.order_number || '') + ' — ' + (order.shipping_name || '') + ' (' + (order.total_formatted || '') + ')';
+        }
+        if (toastLink && order.url) {
+            toastLink.href = order.url;
+        }
+        toast.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toast.hidden = true;
+        }, 9000);
+    };
+
+    const updateBadgeCount = function (openCount, isNewOrder) {
+        const count = Number(openCount || 0);
+        badge.textContent = String(count);
+        badge.hidden = count <= 0;
+        if (menuDot) {
+            menuDot.hidden = count <= 0;
+        }
+        if (isNewOrder && count > 0) {
+            badge.classList.remove('is-pulsing');
+            void badge.offsetWidth;
+            badge.classList.add('is-pulsing');
+        }
+    };
+
+    const pollOrders = function () {
+        if (document.hidden) return;
+        fetch(i18n.ordersPollUrl, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' },
+        })
+            .then(function (resp) {
+                return resp.ok ? resp.json() : null;
+            })
+            .then(function (data) {
+                if (!data || !data.ok) return;
+                const openCount = Number(data.open_count || 0);
+                const latestId = Number(data.latest_id || 0);
+                const isNewOrder = latestId > lastSeenId && openCount > 0;
+
+                updateBadgeCount(openCount, isNewOrder);
+
+                if (isNewOrder) {
+                    lastSeenId = latestId;
+                    sessionStorage.setItem(SEEN_ID_KEY, String(latestId));
+                    playOrderChime();
+                    if (data.latest_order) {
+                        showOrderToast(data.latest_order);
+                    }
+                } else if (latestId > 0 && latestId !== lastSeenId) {
+                    lastSeenId = latestId;
+                    sessionStorage.setItem(SEEN_ID_KEY, String(latestId));
+                }
+            })
+            .catch(function () {});
+    };
+
+    setInterval(pollOrders, 5000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) {
+            pollOrders();
+        }
+    });
+})();

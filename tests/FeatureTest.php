@@ -76,12 +76,35 @@ class FeatureTest
         $updatedProduct = Product::find((int) $product['id']);
         assert((int) $updatedProduct['stock'] === $originalStock - 2, 'Stock should decrement by 2');
 
+        // Verify Order::countOpen() tracks active orders and stops when delivered or cancelled
+        $openWithPending = Order::countOpen();
+        assert($openWithPending >= 1, 'Pending order should be counted in Order::countOpen()');
+
+        // Poll endpoint returns JSON for active admin and 403 for customer
+        $admin = User::findByEmail('admin@example.com');
+        assert($admin !== null, 'Seeded admin must exist');
+        $_SESSION['user'] = [
+            'id' => (int) $admin['id'],
+            'name' => $admin['name'],
+            'email' => $admin['email'],
+            'role' => 'admin',
+        ];
+        ob_start();
+        $pollStatus = routeRequest('GET', '/admin/orders/poll');
+        $pollJson = json_decode((string) ob_get_clean(), true);
+        assert($pollStatus === 200 && !empty($pollJson['ok']) && (int) $pollJson['open_count'] === $openWithPending, 'Order poll JSON mismatch');
+
+        Order::updateStatus((int) $placed['order_id'], 'delivered', 'paid');
+        assert(Order::countOpen() === $openWithPending - 1, 'Delivered order must stop counting');
+        Order::updateStatus((int) $placed['order_id'], 'cancelled', 'refunded');
+        assert(Order::countOpen() === $openWithPending - 1, 'Cancelled order must stop counting');
+
         // Clean up test order, linked stock_movements (via ON DELETE CASCADE), and restore stock
         Database::execute('DELETE FROM orders WHERE id = ?', [$placed['order_id']]);
         Database::execute('UPDATE products SET stock = ? WHERE id = ?', [$originalStock, $product['id']]);
         $_SESSION = [];
 
-        $results[] = 'Cart + Transactional Order::placeOrder: PASS';
+        $results[] = 'Cart + Transactional Order::placeOrder + Open Order Alerts: PASS';
 
         // 5. IncomeReport reconciliation test
         $income = new IncomeReport();

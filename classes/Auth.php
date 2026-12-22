@@ -61,6 +61,11 @@ class Auth
         return true;
     }
 
+    public static function checkActiveAdmin(): bool
+    {
+        return self::syncSessionAccount() && self::isAdmin();
+    }
+
     public static function validateLogin(array $data): array
     {
         $errors = [];

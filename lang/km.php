@@ -537,4 +537,8 @@ return [
     'msg.stock_recorded' => 'បានកត់ត្រាចលនាស្តុក (:name: :before → :after)។',
     'msg.login_throttled' => 'ការព្យាយាមចូលខុសច្រើនដងពេក។ សូមរង់ចាំ :minutes នាទី រួចព្យាយាមម្តងទៀត។',
     'msg.invalid_payment_method' => 'វិធីសាស្ត្រទូទាត់ដែលបានជ្រើសរើសមិនត្រឹមត្រូវទេ។',
+    'admin.new_order_title' => 'មានការបញ្ជាទិញថ្មី!',
+    'admin.view_order' => 'មើលការបញ្ជាទិញ',
+    'admin.sound_on' => 'សំឡេងជូនដំណឹងការបញ្ជាទិញ៖ បើក',
+    'admin.sound_off' => 'សំឡេងជូនដំណឹងការបញ្ជាទិញ៖ បិទ',
 ];

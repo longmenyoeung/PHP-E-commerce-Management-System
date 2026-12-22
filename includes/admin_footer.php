@@ -21,6 +21,11 @@ $jsI18n = [
     'addSupplierTitle' => lang('admin.suppliers.add'),
     'editSupplierTitle' => lang('admin.suppliers.edit_title'),
     'saveSupplierBtn' => lang('admin.suppliers.update_btn'),
+    'ordersPollUrl' => siteUrl('/admin/orders/poll'),
+    'newOrderTitle' => lang('admin.new_order_title'),
+    'viewOrder' => lang('admin.view_order'),
+    'soundOn' => lang('admin.sound_on'),
+    'soundOff' => lang('admin.sound_off'),
 ];
 ?>
         </div>
@@ -41,6 +46,18 @@ $jsI18n = [
             </div>
         </div>
     </div>
+</div>
+
+<div class="admin-order-toast" id="admin-order-toast" hidden role="status" aria-live="polite">
+    <span class="admin-order-toast-icon" aria-hidden="true">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a6 6 0 00-6 6v3.586l-.707.707A1 1 0 004 14h12a1 1 0 00.707-1.707L16 11.586V8a6 6 0 00-6-6zM10 18a3 3 0 01-3-3h6a3 3 0 01-3 3z"/></svg>
+    </span>
+    <div class="admin-order-toast-body">
+        <strong id="admin-order-toast-title"><?= elang('admin.new_order_title') ?></strong>
+        <p id="admin-order-toast-meta"></p>
+        <a href="<?= e(siteUrl('/admin/orders')) ?>" class="btn btn-sm" id="admin-order-toast-link"><?= elang('admin.view_order') ?> &rarr;</a>
+    </div>
+    <button type="button" class="admin-order-toast-close" id="admin-order-toast-close" aria-label="<?= elang('modal.close') ?>">&times;</button>
 </div>
 
 <script>window.APP_I18N = <?= json_encode($jsI18n, JSON_UNESCAPED_UNICODE) ?>;</script>

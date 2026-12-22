@@ -16,6 +16,9 @@ $isNavActive = static function (string $target) use ($currentPath): bool {
 
 $userName = $user['name'] ?? lang('admin.administrator');
 $userInitial = strtoupper(substr($userName, 0, 1));
+$openAlert = Order::openAlertSummary();
+$openOrderCount = (int) ($openAlert['open_count'] ?? 0);
+$latestOpenOrderId = (int) ($openAlert['latest_id'] ?? 0);
 $styleVer = @filemtime(rootPath('public/assets/css/style.css')) ?: 1;
 $adminVer = @filemtime(rootPath('public/assets/css/admin.css')) ?: 1;
 ?>
@@ -68,6 +71,7 @@ $adminVer = @filemtime(rootPath('public/assets/css/admin.css')) ?: 1;
             <a href="<?= e(siteUrl('/admin/orders')) ?>" class="<?= $isNavActive('/admin/orders') ? 'active' : '' ?>">
                 <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3zM16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
                 <span><?= elang('admin.orders') ?></span>
+                <span class="admin-nav-badge" id="admin-orders-badge" data-latest-order-id="<?= $latestOpenOrderId ?>" <?= $openOrderCount > 0 ? '' : 'hidden' ?>><?= $openOrderCount ?></span>
             </a>
             <a href="<?= e(siteUrl('/admin/expenses')) ?>" class="<?= $isNavActive('/admin/expenses') ? 'active' : '' ?>">
                 <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.5 2A1.5 1.5 0 003 3.5v13A1.5 1.5 0 004.5 18h11a1.5 1.5 0 001.5-1.5V7.621a1.5 1.5 0 00-.44-1.06l-4.12-4.122A1.5 1.5 0 0011.378 2H4.5zm2.25 8.5a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5zm0 3a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd"/></svg>
@@ -105,10 +109,22 @@ $adminVer = @filemtime(rootPath('public/assets/css/admin.css')) ?: 1;
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
+                    <span class="admin-menu-dot" id="admin-menu-dot" <?= $openOrderCount > 0 ? '' : 'hidden' ?>></span>
                 </button>
                 <h1><?= e($title ?? lang('admin.dashboard')) ?></h1>
             </div>
             <div class="admin-user">
+                <button
+                    type="button"
+                    class="admin-sound-btn"
+                    id="admin-sound-toggle"
+                    title="<?= elang('admin.sound_on') ?>"
+                    aria-label="<?= elang('admin.sound_on') ?>"
+                    aria-pressed="true"
+                >
+                    <svg class="sound-icon-on" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414zm-2.829 2.828a1 1 0 011.415 0A5.983 5.983 0 0115 10a5.984 5.984 0 01-1.757 4.243 1 1 0 01-1.415-1.415A3.984 3.984 0 0013 10a3.983 3.983 0 00-1.172-2.828 1 1 0 010-1.415z"/></svg>
+                    <svg class="sound-icon-off" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" hidden><path fill-rule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM12.293 7.293a1 1 0 011.414 0L15 8.586l1.293-1.293a1 1 0 111.414 1.414L16.414 10l1.293 1.293a1 1 0 01-1.414 1.414L15 11.414l-1.293 1.293a1 1 0 01-1.414-1.414L13.586 10l-1.293-1.293a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
                 <div class="lang-switch" role="group" aria-label="Language">
                     <a href="<?= e(siteUrl('/lang/en')) ?>" class="lang-btn <?= $locale === 'en' ? 'active' : '' ?>"><?= elang('lang.english') ?></a>
                     <a href="<?= e(siteUrl('/lang/km')) ?>" class="lang-btn <?= $locale === 'km' ? 'active' : '' ?>"><?= elang('lang.khmer') ?></a>

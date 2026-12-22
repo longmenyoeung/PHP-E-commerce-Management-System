@@ -252,6 +252,53 @@ class Order
         ];
     }
 
+    public static function countOpen(): int
+    {
+        $row = Database::fetch(
+            "SELECT COUNT(*) AS total FROM orders WHERE status NOT IN ('delivered', 'cancelled')"
+        );
+        return (int) ($row['total'] ?? 0);
+    }
+
+    public static function openAlertSummary(): array
+    {
+        $row = Database::fetch(
+            "SELECT COUNT(*) AS open_count, COALESCE(MAX(id), 0) AS latest_id
+             FROM orders
+             WHERE status NOT IN ('delivered', 'cancelled')"
+        ) ?: [];
+
+        $openCount = (int) ($row['open_count'] ?? 0);
+        $latestId = (int) ($row['latest_id'] ?? 0);
+        $latestOrder = null;
+
+        if ($latestId > 0) {
+            $order = Database::fetch(
+                'SELECT id, order_number, total, shipping_name, status, created_at
+                 FROM orders
+                 WHERE id = ?',
+                [$latestId]
+            );
+            if ($order) {
+                $latestOrder = [
+                    'id' => (int) $order['id'],
+                    'order_number' => $order['order_number'],
+                    'shipping_name' => $order['shipping_name'],
+                    'total_formatted' => formatMoney($order['total']),
+                    'status' => $order['status'],
+                    'url' => siteUrl('/admin/orders/' . $order['id']),
+                ];
+            }
+        }
+
+        return [
+            'ok' => true,
+            'open_count' => $openCount,
+            'latest_id' => $latestId,
+            'latest_order' => $latestOrder,
+        ];
+    }
+
     public static function seriesSince(string $sqlFormat, string $since): array
     {
         $rows = Database::fetchAll(

@@ -537,4 +537,8 @@ return [
     'msg.stock_recorded' => 'Stock movement recorded (:name: :before → :after).',
     'msg.login_throttled' => 'Too many failed login attempts. Please wait :minutes minute(s) and try again.',
     'msg.invalid_payment_method' => 'Selected payment method is not supported.',
+    'admin.new_order_title' => 'New Order Received!',
+    'admin.view_order' => 'View Order',
+    'admin.sound_on' => 'Order sound alert: ON',
+    'admin.sound_off' => 'Order sound alert: MUTED',
 ];
