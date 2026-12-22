@@ -7,6 +7,7 @@ A clean, traditional **Object-Oriented PHP E-Commerce Management System** built 
 ## 1. Quick Start
 
 1. Configure your MySQL connection settings in `.env` (or environment variables).
+   *(See [HOW_TO_RUN.md](HOW_TO_RUN.md) for a complete local WAMP / PHP server cheat-sheet and Admin setup guide.)*
 2. Create the database tables and sample data using standard SQL + PHP PDO:
    - Either import [`sql/ecommerce.sql`](sql/ecommerce.sql) in phpMyAdmin / MySQL CLI and run:
      ```bash
