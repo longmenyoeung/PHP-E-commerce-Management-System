@@ -15,24 +15,23 @@ class Database
             return self::$connection;
         }
 
-        $config = setting('database');
         $dsn = sprintf(
             '%s:host=%s;port=%s;dbname=%s;charset=%s',
-            $config['driver'],
-            $config['host'],
-            $config['port'],
-            $config['database'],
-            $config['charset']
+            DB_DRIVER,
+            DB_HOST,
+            DB_PORT,
+            DB_NAME,
+            DB_CHARSET
         );
 
         try {
-            self::$connection = new PDO($dsn, $config['username'], $config['password'], [
+            self::$connection = new PDO($dsn, DB_USER, DB_PASS, [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES => false,
             ]);
         } catch (PDOException $e) {
-            app_log('Database connection failed: ' . $e->getMessage());
+            writeLog('Database connection failed: ' . $e->getMessage());
             throw $e;
         }
 

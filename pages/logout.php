@@ -3,11 +3,11 @@ if (!Auth::requireLogin()) {
     return;
 }
 
-if (!verify_csrf_request()) {
-    redirect_to('/');
+if (!verifyCsrf()) {
+    redirectTo('/');
     return;
 }
 
 (new Auth())->logout();
-flash('success', __('msg.signed_out'));
-redirect_to('/');
+setFlash('success', lang('msg.signed_out'));
+redirectTo('/');

@@ -3,38 +3,38 @@ if (!Auth::requireAdmin()) {
     return;
 }
 
-if (request_method() === 'POST' && isset($routeParams['userId'])) {
-    if (!verify_csrf_request()) {
-        redirect_to('/admin/users');
+if (requestMethod() === 'POST' && isset($pageParams['userId'])) {
+    if (!verifyCsrf()) {
+        redirectTo('/admin/users');
         return;
     }
 
-    $targetId = (int) $routeParams['userId'];
-    $currentUser = auth_user();
+    $targetId = (int) $pageParams['userId'];
+    $user = currentUser();
 
-    if ($targetId === (int) $currentUser['id']) {
-        flash('error', __('msg.user_self_protect'));
-        redirect_to('/admin/users');
+    if ($targetId === (int) $user['id']) {
+        setFlash('error', lang('msg.user_self_protect'));
+        redirectTo('/admin/users');
         return;
     }
 
-    $role = post_value('role') === 'admin' ? 'admin' : 'customer';
-    $isActive = (int) post_value('is_active', 1) === 1 ? 1 : 0;
+    $role = postParam('role') === 'admin' ? 'admin' : 'customer';
+    $isActive = (int) postParam('is_active', 1) === 1 ? 1 : 0;
 
     User::updateRoleAndStatus($targetId, $role, $isActive);
-    flash('success', __('msg.user_updated'));
-    redirect_to('/admin/users');
+    setFlash('success', lang('msg.user_updated'));
+    redirectTo('/admin/users');
     return;
 }
 
 $users = User::all();
-$title = __('admin.users.title');
+$title = lang('admin.users.title');
 
-require base_path('includes/admin_header.php');
+require rootPath('includes/admin_header.php');
 ?>
 
 <div class="admin-toolbar">
-    <p class="muted"><?= e__('admin.users.total', ['count' => count($users)]) ?></p>
+    <p class="muted"><?= elang('admin.users.total', ['count' => count($users)]) ?></p>
 </div>
 
 <div class="card">
@@ -42,11 +42,11 @@ require base_path('includes/admin_header.php');
         <table class="table">
             <thead>
             <tr>
-                <th><?= e__('admin.users.id') ?></th>
-                <th><?= e__('admin.users.user') ?></th>
-                <th><?= e__('admin.users.email') ?></th>
-                <th><?= e__('admin.users.role_status') ?></th>
-                <th><?= e__('admin.users.joined') ?></th>
+                <th><?= elang('admin.users.id') ?></th>
+                <th><?= elang('admin.users.user') ?></th>
+                <th><?= elang('admin.users.email') ?></th>
+                <th><?= elang('admin.users.role_status') ?></th>
+                <th><?= elang('admin.users.joined') ?></th>
             </tr>
             </thead>
             <tbody>
@@ -61,20 +61,20 @@ require base_path('includes/admin_header.php');
                     </td>
                     <td><?= e($u['email']) ?></td>
                     <td>
-                        <?php if ((int) $u['id'] === (int) auth_user()['id']): ?>
-                            <span class="tag tag-success"><?= e(translate_status($u['role'])) ?> <?= e__('admin.users.you') ?></span>
+                        <?php if ((int) $u['id'] === (int) currentUser()['id']): ?>
+                            <span class="tag tag-success"><?= e(statusText($u['role'])) ?> <?= elang('admin.users.you') ?></span>
                         <?php else: ?>
-                            <form action="<?= e(url('/admin/users/' . $u['id'] . '/update')) ?>" method="POST" class="inline-edit-form">
-                                <?= csrf_field() ?>
+                            <form action="<?= e(siteUrl('/admin/users/' . $u['id'] . '/update')) ?>" method="POST" class="inline-edit-form">
+                                <?= csrfInput() ?>
                                 <select name="role" aria-label="User role">
-                                    <option value="customer" <?= $u['role'] === 'customer' ? 'selected' : '' ?>><?= e__('status.customer') ?></option>
-                                    <option value="admin" <?= $u['role'] === 'admin' ? 'selected' : '' ?>><?= e__('status.admin') ?></option>
+                                    <option value="customer" <?= $u['role'] === 'customer' ? 'selected' : '' ?>><?= elang('status.customer') ?></option>
+                                    <option value="admin" <?= $u['role'] === 'admin' ? 'selected' : '' ?>><?= elang('status.admin') ?></option>
                                 </select>
                                 <select name="is_active" aria-label="Account status">
-                                    <option value="1" <?= (int) $u['is_active'] === 1 ? 'selected' : '' ?>><?= e__('status.active') ?></option>
-                                    <option value="0" <?= (int) $u['is_active'] === 0 ? 'selected' : '' ?>><?= e__('status.disabled') ?></option>
+                                    <option value="1" <?= (int) $u['is_active'] === 1 ? 'selected' : '' ?>><?= elang('status.active') ?></option>
+                                    <option value="0" <?= (int) $u['is_active'] === 0 ? 'selected' : '' ?>><?= elang('status.disabled') ?></option>
                                 </select>
-                                <button type="submit" class="btn btn-sm btn-secondary"><?= e__('cart.update') ?></button>
+                                <button type="submit" class="btn btn-sm btn-secondary"><?= elang('cart.update') ?></button>
                             </form>
                         <?php endif; ?>
                     </td>
@@ -86,4 +86,4 @@ require base_path('includes/admin_header.php');
     </div>
 </div>
 
-<?php require base_path('includes/admin_footer.php'); ?>
+<?php require rootPath('includes/admin_footer.php'); ?>

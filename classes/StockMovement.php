@@ -85,16 +85,16 @@ class StockMovement
         $supplierId = !empty($data['supplier_id']) ? (int) $data['supplier_id'] : null;
 
         if ($productId <= 0) {
-            return ['ok' => false, 'message' => __('msg.stock_product_invalid')];
+            return ['ok' => false, 'message' => lang('msg.stock_product_invalid')];
         }
         if (!in_array($type, self::MANUAL_TYPES, true)) {
-            return ['ok' => false, 'message' => __('msg.stock_type_invalid')];
+            return ['ok' => false, 'message' => lang('msg.stock_type_invalid')];
         }
         if ($quantity <= 0) {
-            return ['ok' => false, 'message' => __('msg.stock_qty_pos')];
+            return ['ok' => false, 'message' => lang('msg.stock_qty_pos')];
         }
         if ($unitCost < 0) {
-            return ['ok' => false, 'message' => __('msg.stock_cost_neg')];
+            return ['ok' => false, 'message' => lang('msg.stock_cost_neg')];
         }
 
         $delta = ($type === 'adjustment_out') ? -$quantity : $quantity;
@@ -103,13 +103,13 @@ class StockMovement
         try {
             $product = Database::fetch('SELECT id, name, stock, cost_price FROM products WHERE id = ? FOR UPDATE', [$productId]);
             if (!$product) {
-                throw new Exception(__('msg.prod_not_found'));
+                throw new Exception(lang('msg.prod_not_found'));
             }
 
             $before = (int) $product['stock'];
             $after = $before + $delta;
             if ($after < 0) {
-                throw new Exception(__('msg.stock_insufficient', ['stock' => $before]));
+                throw new Exception(lang('msg.stock_insufficient', ['stock' => $before]));
             }
 
             Database::execute('UPDATE products SET stock = ? WHERE id = ?', [$after, $productId]);
@@ -135,7 +135,7 @@ class StockMovement
             ]);
 
             Database::commit();
-            return ['ok' => true, 'message' => __('msg.stock_recorded', ['name' => $product['name'], 'before' => $before, 'after' => $after])];
+            return ['ok' => true, 'message' => lang('msg.stock_recorded', ['name' => $product['name'], 'before' => $before, 'after' => $after])];
         } catch (Exception $e) {
             Database::rollBack();
             return ['ok' => false, 'message' => $e->getMessage()];

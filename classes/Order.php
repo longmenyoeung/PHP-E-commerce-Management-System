@@ -14,21 +14,21 @@ class Order
                 return [
                     'ok' => true,
                     'payment_status' => 'paid',
-                    'message' => __('msg.pay_card', ['amount' => money($amount)]),
+                    'message' => lang('msg.pay_card', ['amount' => formatMoney($amount)]),
                 ];
 
             case 'bank_transfer':
                 return [
                     'ok' => true,
                     'payment_status' => 'unpaid',
-                    'message' => __('msg.pay_bank'),
+                    'message' => lang('msg.pay_bank'),
                 ];
 
             default:
                 return [
                     'ok' => true,
                     'payment_status' => 'unpaid',
-                    'message' => __('msg.pay_cod'),
+                    'message' => lang('msg.pay_cod'),
                 ];
         }
     }
@@ -37,13 +37,13 @@ class Order
     {
         $errors = [];
         if (empty($data['shipping_name'])) {
-            $errors['shipping_name'] = __('msg.checkout_name_req');
+            $errors['shipping_name'] = lang('msg.checkout_name_req');
         }
         if (empty($data['shipping_phone'])) {
-            $errors['shipping_phone'] = __('msg.checkout_phone_req');
+            $errors['shipping_phone'] = lang('msg.checkout_phone_req');
         }
         if (empty($data['shipping_address'])) {
-            $errors['shipping_address'] = __('msg.checkout_addr_req');
+            $errors['shipping_address'] = lang('msg.checkout_addr_req');
         }
         return $errors;
     }
@@ -53,7 +53,7 @@ class Order
         $cart = $cart ?? new Cart();
         $summary = $cart->getSummary();
         if (empty($summary['items'])) {
-            return ['ok' => false, 'message' => __('msg.order_empty')];
+            return ['ok' => false, 'message' => lang('msg.order_empty')];
         }
 
         $paymentMethod = $shippingData['payment_method'] ?? 'cod';
@@ -73,7 +73,7 @@ class Order
                 $unitCost = $productRow ? (float) ($productRow['cost_price'] ?? 0) : 0.0;
 
                 if (Product::decrementStock($productId, $qty) === 0) {
-                    throw new Exception(__('msg.order_no_stock', ['name' => $item['name']]));
+                    throw new Exception(lang('msg.order_no_stock', ['name' => $item['name']]));
                 }
 
                 $itemSnapshots[$productId] = [
@@ -154,7 +154,7 @@ class Order
             ];
         } catch (Exception $e) {
             Database::rollBack();
-            app_log('Order placement failed: ' . $e->getMessage());
+            writeLog('Order placement failed: ' . $e->getMessage());
             return ['ok' => false, 'message' => $e->getMessage()];
         }
     }

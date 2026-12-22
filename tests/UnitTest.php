@@ -7,10 +7,10 @@ class UnitTest
         $results = [];
 
         // 1. Helper & formatting tests
-        assert(slugify('Wireless Headphones 2026!') === 'wireless-headphones-2026', 'slugify failed');
-        assert(money(49.5) === '$49.50', 'money formatting failed');
+        assert(makeSlug('Wireless Headphones 2026!') === 'wireless-headphones-2026', 'makeSlug failed');
+        assert(formatMoney(49.5) === '$49.50', 'formatMoney failed');
         assert(e('<script>alert(1)</script>') === '&lt;script&gt;alert(1)&lt;/script&gt;', 'HTML escaping failed');
-        $results[] = 'Helpers (slugify, money, XSS escape): PASS';
+        $results[] = 'Helpers (makeSlug, formatMoney, XSS escape): PASS';
 
         // 2. Auth validation tests
         $badReg = Auth::validateRegister([
@@ -47,8 +47,8 @@ class UnitTest
         $results[] = 'Order::processPayment: PASS';
 
         // 5. EN / KM dictionary key parity
-        $en = require base_path('lang/en.php');
-        $km = require base_path('lang/km.php');
+        $en = require rootPath('lang/en.php');
+        $km = require rootPath('lang/km.php');
         assert(array_diff_key($en, $km) === [] && array_diff_key($km, $en) === [], 'EN and KM lang keys must match');
         $results[] = 'Language EN/KM parity (' . count($en) . ' keys): PASS';
 

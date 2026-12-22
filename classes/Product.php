@@ -95,35 +95,35 @@ class Product
         $errors = [];
 
         if (empty($data['name']) || strlen($data['name']) < 2) {
-            $errors['name'] = __('msg.val_product_name');
+            $errors['name'] = lang('msg.val_product_name');
         }
         if (empty($data['category_id']) || (int) $data['category_id'] <= 0) {
-            $errors['category_id'] = __('msg.val_product_cat');
+            $errors['category_id'] = lang('msg.val_product_cat');
         }
         if (empty($data['sku'])) {
-            $errors['sku'] = __('msg.val_product_sku');
+            $errors['sku'] = lang('msg.val_product_sku');
         }
         if (!isset($data['price']) || !is_numeric($data['price']) || (float) $data['price'] < 0) {
-            $errors['price'] = __('msg.val_product_price');
+            $errors['price'] = lang('msg.val_product_price');
         }
         if (isset($data['cost_price']) && $data['cost_price'] !== '' && (!is_numeric($data['cost_price']) || (float) $data['cost_price'] < 0)) {
-            $errors['cost_price'] = __('msg.val_product_cost');
+            $errors['cost_price'] = lang('msg.val_product_cost');
         }
         if (!isset($data['stock']) || !is_numeric($data['stock']) || (int) $data['stock'] < 0) {
-            $errors['stock'] = __('msg.val_product_stock');
+            $errors['stock'] = lang('msg.val_product_stock');
         }
 
         if ($imageFile !== null && $imageFile['error'] !== UPLOAD_ERR_NO_FILE) {
             if ($imageFile['error'] !== UPLOAD_ERR_OK) {
-                $errors['image'] = __('msg.val_image_failed');
+                $errors['image'] = lang('msg.val_image_failed');
             } else {
                 $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
                 $finfo = new finfo(FILEINFO_MIME_TYPE);
                 $mime = $finfo->file($imageFile['tmp_name']);
                 if (!in_array($mime, $allowedMime, true)) {
-                    $errors['image'] = __('msg.val_image_type');
+                    $errors['image'] = lang('msg.val_image_type');
                 } elseif ($imageFile['size'] > 3 * 1024 * 1024) {
-                    $errors['image'] = __('msg.val_image_size');
+                    $errors['image'] = lang('msg.val_image_size');
                 }
             }
         }
@@ -159,7 +159,7 @@ class Product
         if ($initialStock > 0) {
             StockMovement::create([
                 'product_id' => $productId,
-                'user_id' => auth_user()['id'] ?? null,
+                'user_id' => currentUser()['id'] ?? null,
                 'type' => 'adjustment_in',
                 'quantity_change' => $initialStock,
                 'quantity_before' => 0,
@@ -221,7 +221,7 @@ class Product
             $diff = $newStock - $oldStock;
             StockMovement::create([
                 'product_id' => $id,
-                'user_id' => auth_user()['id'] ?? null,
+                'user_id' => currentUser()['id'] ?? null,
                 'type' => $diff > 0 ? 'adjustment_in' : 'adjustment_out',
                 'quantity_change' => $diff,
                 'quantity_before' => $oldStock,
@@ -265,7 +265,7 @@ class Product
 
     private static function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
-        $base = slugify($name);
+        $base = makeSlug($name);
         $slug = $base;
         $counter = 1;
 
@@ -284,7 +284,7 @@ class Product
             return null;
         }
 
-        $uploadDir = base_path('public/uploads/products');
+        $uploadDir = rootPath('public/uploads/products');
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }

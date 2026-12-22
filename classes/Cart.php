@@ -9,7 +9,7 @@ class Cart
 {
     public function getOrCreateCartId(): int
     {
-        $user = auth_user();
+        $user = currentUser();
         if ($user) {
             $cart = Database::fetch('SELECT * FROM carts WHERE user_id = ? LIMIT 1', [(int) $user['id']]);
             if ($cart) {
@@ -49,9 +49,9 @@ class Cart
         }
         unset($item);
 
-        $taxRate = (float) setting('app.tax_rate', 0.08);
-        $baseShipping = (float) setting('app.shipping_fee', 9.99);
-        $freeThreshold = (float) setting('app.free_shipping_threshold', 100.00);
+        $taxRate = TAX_RATE;
+        $baseShipping = SHIPPING_FEE;
+        $freeThreshold = FREE_SHIPPING_THRESHOLD;
 
         $tax = round($subtotal * $taxRate, 2);
         $shippingFee = ($subtotal <= 0 || $subtotal >= $freeThreshold) ? 0.00 : $baseShipping;
@@ -72,7 +72,7 @@ class Cart
     {
         $product = Product::find($productId);
         if (!$product || (int) $product['is_active'] !== 1) {
-            return ['ok' => false, 'message' => __('msg.cart_unavailable')];
+            return ['ok' => false, 'message' => lang('msg.cart_unavailable')];
         }
 
         if ($quantity < 1) {
@@ -84,7 +84,7 @@ class Cart
         $desiredQty = ($existing ? (int) $existing['quantity'] : 0) + $quantity;
 
         if ($desiredQty > (int) $product['stock']) {
-            return ['ok' => false, 'message' => __('msg.cart_stock_limit', ['stock' => $product['stock']])];
+            return ['ok' => false, 'message' => lang('msg.cart_stock_limit', ['stock' => $product['stock']])];
         }
 
         if ($existing) {
@@ -93,7 +93,7 @@ class Cart
             Database::insert('INSERT INTO cart_items (cart_id, product_id, quantity) VALUES (?, ?, ?)', [$cartId, $productId, $quantity]);
         }
 
-        return ['ok' => true, 'message' => __('msg.cart_added', ['name' => $product['name']])];
+        return ['ok' => true, 'message' => lang('msg.cart_added', ['name' => $product['name']])];
     }
 
     public function updateQuantity(int $productId, int $quantity): array
@@ -102,20 +102,20 @@ class Cart
 
         if ($quantity <= 0) {
             Database::execute('DELETE FROM cart_items WHERE cart_id = ? AND product_id = ?', [$cartId, $productId]);
-            return ['ok' => true, 'message' => __('msg.cart_removed')];
+            return ['ok' => true, 'message' => lang('msg.cart_removed')];
         }
 
         $product = Product::find($productId);
         if (!$product) {
-            return ['ok' => false, 'message' => __('msg.cart_not_found')];
+            return ['ok' => false, 'message' => lang('msg.cart_not_found')];
         }
 
         if ($quantity > (int) $product['stock']) {
-            return ['ok' => false, 'message' => __('msg.cart_stock_limit', ['stock' => $product['stock']])];
+            return ['ok' => false, 'message' => lang('msg.cart_stock_limit', ['stock' => $product['stock']])];
         }
 
         Database::execute('UPDATE cart_items SET quantity = ? WHERE cart_id = ? AND product_id = ?', [$quantity, $cartId, $productId]);
-        return ['ok' => true, 'message' => __('msg.cart_updated')];
+        return ['ok' => true, 'message' => lang('msg.cart_updated')];
     }
 
     public function removeItem(int $productId): void

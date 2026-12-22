@@ -4,29 +4,29 @@ if (!Auth::requireAdmin()) {
 }
 
 $orders = Order::all();
-$title = __('admin.orders.title');
+$title = lang('admin.orders.title');
 
-require base_path('includes/admin_header.php');
+require rootPath('includes/admin_header.php');
 ?>
 
 <div class="admin-toolbar">
-    <p class="muted"><?= e__('admin.orders.total', ['count' => count($orders)]) ?></p>
+    <p class="muted"><?= elang('admin.orders.total', ['count' => count($orders)]) ?></p>
 </div>
 
 <div class="card">
     <?php if (empty($orders)): ?>
-        <p class="muted"><?= e__('dash.no_orders_yet') ?></p>
+        <p class="muted"><?= elang('dash.no_orders_yet') ?></p>
     <?php else: ?>
         <div class="table-wrap">
             <table class="table">
                 <thead>
                 <tr>
-                    <th><?= e__('orders.order_num') ?></th>
-                    <th><?= e__('dash.customer') ?></th>
-                    <th><?= e__('orders.date') ?></th>
-                    <th><?= e__('orders.status') ?></th>
-                    <th><?= e__('orders.payment') ?></th>
-                    <th><?= e__('orders.total') ?></th>
+                    <th><?= elang('orders.order_num') ?></th>
+                    <th><?= elang('dash.customer') ?></th>
+                    <th><?= elang('orders.date') ?></th>
+                    <th><?= elang('orders.status') ?></th>
+                    <th><?= elang('orders.payment') ?></th>
+                    <th><?= elang('orders.total') ?></th>
                     <th></th>
                 </tr>
                 </thead>
@@ -39,10 +39,10 @@ require base_path('includes/admin_header.php');
                             <small class="muted"><?= e($order['customer_email']) ?></small>
                         </td>
                         <td><?= e($order['created_at']) ?></td>
-                        <td><span class="tag <?= e(status_badge_class($order['status'])) ?>"><?= e(translate_status($order['status'])) ?></span></td>
-                        <td><span class="tag <?= e(status_badge_class($order['payment_status'])) ?>"><?= e(translate_status($order['payment_status'])) ?></span></td>
-                        <td><strong><?= e(money($order['total'])) ?></strong></td>
-                        <td><a href="<?= e(url('/admin/orders/' . $order['id'])) ?>" class="btn btn-sm btn-secondary"><?= e__('admin.orders.manage') ?></a></td>
+                        <td><span class="tag <?= e(statusBadgeClass($order['status'])) ?>"><?= e(statusText($order['status'])) ?></span></td>
+                        <td><span class="tag <?= e(statusBadgeClass($order['payment_status'])) ?>"><?= e(statusText($order['payment_status'])) ?></span></td>
+                        <td><strong><?= e(formatMoney($order['total'])) ?></strong></td>
+                        <td><a href="<?= e(siteUrl('/admin/orders/' . $order['id'])) ?>" class="btn btn-sm btn-secondary"><?= elang('admin.orders.manage') ?></a></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -51,4 +51,4 @@ require base_path('includes/admin_header.php');
     <?php endif; ?>
 </div>
 
-<?php require base_path('includes/admin_footer.php'); ?>
+<?php require rootPath('includes/admin_footer.php'); ?>

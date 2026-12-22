@@ -3,9 +3,10 @@
 /**
  * Application Entry Point
  *
- * Loads config/init.php and dispatches the incoming HTTP request to the matching page in pages/.
+ * Loads PHP configuration, includes the switch/if router, and serves the requested page.
  */
 
-require_once dirname(__DIR__) . '/config/init.php';
+require_once dirname(__DIR__) . '/config/config.php';
+require_once rootPath('includes/router.php');
 
-dispatch_route(request_method(), request_path());
+routeRequest(requestMethod(), requestPath());

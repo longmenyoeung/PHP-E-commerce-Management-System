@@ -13,7 +13,7 @@ class FeatureTest
         $_SESSION = [];
 
         ob_start();
-        $status = dispatch_route('GET', '/');
+        $status = routeRequest('GET', '/');
         $homeHtml = ob_get_clean();
         assert($status === 200 && str_contains($homeHtml, 'Featured Products'), 'Home page should render Featured Products');
         $results[] = 'Route GET /: PASS';
@@ -21,9 +21,9 @@ class FeatureTest
         // 2. Admin guard blocks guest access
         $_SERVER['REQUEST_URI'] = '/admin';
         ob_start();
-        dispatch_route('GET', '/admin');
+        routeRequest('GET', '/admin');
         ob_end_clean();
-        assert(str_contains(flash('error') ?? '', 'admin'), 'Auth::requireAdmin should block guests');
+        assert(str_contains(getFlash('error') ?? '', 'admin'), 'Auth::requireAdmin should block guests');
         $results[] = 'Auth::requireAdmin guest protection: PASS';
 
         // 3. Cart & Transactional Order placement + StockMovement logging

@@ -16,7 +16,7 @@ class IncomeReport
 
         $periods = [
             'day' => [
-                'subtitle' => __('chart.today_hourly'),
+                'subtitle' => lang('chart.today_hourly'),
                 'sqlFormat' => '%Y-%m-%d %H:00',
                 'since' => date('Y-m-d 00:00:00', $nowTs),
                 'count' => 24,
@@ -27,7 +27,7 @@ class IncomeReport
                 'tooltipFormat' => 'M j, H:00',
             ],
             'week' => [
-                'subtitle' => __('chart.last_7_days'),
+                'subtitle' => lang('chart.last_7_days'),
                 'sqlFormat' => '%Y-%m-%d',
                 'since' => date('Y-m-d 00:00:00', strtotime('-6 days', $todayStart)),
                 'count' => 7,
@@ -38,7 +38,7 @@ class IncomeReport
                 'tooltipFormat' => 'D, M j',
             ],
             'month' => [
-                'subtitle' => __('chart.last_30_days'),
+                'subtitle' => lang('chart.last_30_days'),
                 'sqlFormat' => '%Y-%m-%d',
                 'since' => date('Y-m-d 00:00:00', strtotime('-29 days', $todayStart)),
                 'count' => 30,
@@ -49,7 +49,7 @@ class IncomeReport
                 'tooltipFormat' => 'M j, Y',
             ],
             'year' => [
-                'subtitle' => __('chart.last_12_months'),
+                'subtitle' => lang('chart.last_12_months'),
                 'sqlFormat' => '%Y-%m',
                 'since' => date('Y-m-01 00:00:00', strtotime('-11 months', $monthStart)),
                 'count' => 12,
@@ -120,11 +120,11 @@ class IncomeReport
         }
 
         $rangeMap = [
-            'day' => [$today, $today, __('income.today') . ' (' . date('M j, Y', $nowTs) . ')'],
-            'week' => [date('Y-m-d', strtotime('-6 days', $nowTs)), $today, __('income.last_7')],
-            'month' => [date('Y-m-d', strtotime('-29 days', $nowTs)), $today, __('income.last_30')],
-            'year' => [date('Y-01-01', $nowTs), $today, __('income.this_year') . ' (' . date('Y', $nowTs) . ')'],
-            'all' => ['2000-01-01', $today, __('income.all_time')],
+            'day' => [$today, $today, lang('income.today') . ' (' . date('M j, Y', $nowTs) . ')'],
+            'week' => [date('Y-m-d', strtotime('-6 days', $nowTs)), $today, lang('income.last_7')],
+            'month' => [date('Y-m-d', strtotime('-29 days', $nowTs)), $today, lang('income.last_30')],
+            'year' => [date('Y-01-01', $nowTs), $today, lang('income.this_year') . ' (' . date('Y', $nowTs) . ')'],
+            'all' => ['2000-01-01', $today, lang('income.all_time')],
         ];
 
         if ($period === 'custom' && $this->isValidDate($fromInput) && $this->isValidDate($toInput)) {

@@ -36,7 +36,7 @@ class Language
         $locale = self::current();
         foreach ([$locale, 'en'] as $lang) {
             if (!isset(self::$dictionaries[$lang])) {
-                $path = base_path("lang/{$lang}.php");
+                $path = rootPath("lang/{$lang}.php");
                 self::$dictionaries[$lang] = file_exists($path) ? (require $path) : [];
             }
         }

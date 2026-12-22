@@ -3,50 +3,50 @@ if (!Auth::requireLogin()) {
     return;
 }
 
-$id = (int) ($routeParams['orderId'] ?? 0);
+$id = (int) ($pageParams['orderId'] ?? 0);
 $order = Order::find($id);
-$user = auth_user();
+$user = currentUser();
 
 if (!$order || (int) $order['user_id'] !== (int) $user['id']) {
     http_response_code(404);
-    render_page('404', ['title' => '404', 'path' => request_path()], 'app');
+    renderPage('404', ['title' => '404', 'path' => requestPath()], 'app');
     return;
 }
 
 $items = Order::items((int) $order['id']);
-$title = __('orders.order_title', ['num' => $order['order_number']]);
+$title = lang('orders.order_title', ['num' => $order['order_number']]);
 
-require base_path('includes/header.php');
+require rootPath('includes/header.php');
 ?>
 
 <div class="section-header">
     <div>
-        <h1><?= e__('orders.order_title', ['num' => $order['order_number']]) ?></h1>
-        <p class="muted"><?= e__('orders.placed_on', ['date' => $order['created_at']]) ?></p>
+        <h1><?= elang('orders.order_title', ['num' => $order['order_number']]) ?></h1>
+        <p class="muted"><?= elang('orders.placed_on', ['date' => $order['created_at']]) ?></p>
     </div>
-    <a href="<?= e(url('/orders')) ?>" class="btn btn-secondary">&larr; <?= e__('orders.back') ?></a>
+    <a href="<?= e(siteUrl('/orders')) ?>" class="btn btn-secondary">&larr; <?= elang('orders.back') ?></a>
 </div>
 
 <div class="cart-layout">
     <div class="card">
-        <h3><?= e__('orders.items') ?></h3>
+        <h3><?= elang('orders.items') ?></h3>
         <div class="table-wrap">
             <table class="table">
                 <thead>
                 <tr>
-                    <th><?= e__('cart.product') ?></th>
-                    <th><?= e__('orders.unit_price') ?></th>
-                    <th><?= e__('orders.qty') ?></th>
-                    <th><?= e__('orders.line_total') ?></th>
+                    <th><?= elang('cart.product') ?></th>
+                    <th><?= elang('orders.unit_price') ?></th>
+                    <th><?= elang('orders.qty') ?></th>
+                    <th><?= elang('orders.line_total') ?></th>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($items as $item): ?>
                     <tr>
                         <td><?= e($item['product_name']) ?></td>
-                        <td><?= e(money($item['unit_price'])) ?></td>
+                        <td><?= e(formatMoney($item['unit_price'])) ?></td>
                         <td><?= (int) $item['quantity'] ?></td>
-                        <td><strong><?= e(money($item['line_total'])) ?></strong></td>
+                        <td><strong><?= e(formatMoney($item['line_total'])) ?></strong></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -55,24 +55,24 @@ require base_path('includes/header.php');
     </div>
 
     <aside class="card summary-card">
-        <h3><?= e__('orders.order_details') ?></h3>
-        <p><strong><?= e__('orders.status') ?>:</strong> <span class="tag <?= e(status_badge_class($order['status'])) ?>"><?= e(translate_status($order['status'])) ?></span></p>
-        <p><strong><?= e__('orders.payment') ?>:</strong> <?= e(strtoupper($order['payment_method'])) ?> (<span class="tag <?= e(status_badge_class($order['payment_status'])) ?>"><?= e(translate_status($order['payment_status'])) ?></span>)</p>
-        <p><strong><?= e__('orders.ship_to') ?>:</strong><br>
+        <h3><?= elang('orders.order_details') ?></h3>
+        <p><strong><?= elang('orders.status') ?>:</strong> <span class="tag <?= e(statusBadgeClass($order['status'])) ?>"><?= e(statusText($order['status'])) ?></span></p>
+        <p><strong><?= elang('orders.payment') ?>:</strong> <?= e(strtoupper($order['payment_method'])) ?> (<span class="tag <?= e(statusBadgeClass($order['payment_status'])) ?>"><?= e(statusText($order['payment_status'])) ?></span>)</p>
+        <p><strong><?= elang('orders.ship_to') ?>:</strong><br>
             <?= e($order['shipping_name']) ?><br>
             <?= e($order['shipping_phone']) ?><br>
             <?= nl2br(e($order['shipping_address'])) ?>
         </p>
         <hr>
-        <div class="summary-row"><span><?= e__('cart.subtotal') ?></span><span><?= e(money($order['subtotal'])) ?></span></div>
-        <div class="summary-row"><span><?= e__('checkout.tax') ?></span><span><?= e(money($order['tax'])) ?></span></div>
-        <div class="summary-row"><span><?= e__('cart.shipping') ?></span><span><?= e(money($order['shipping_fee'])) ?></span></div>
+        <div class="summary-row"><span><?= elang('cart.subtotal') ?></span><span><?= e(formatMoney($order['subtotal'])) ?></span></div>
+        <div class="summary-row"><span><?= elang('checkout.tax') ?></span><span><?= e(formatMoney($order['tax'])) ?></span></div>
+        <div class="summary-row"><span><?= elang('cart.shipping') ?></span><span><?= e(formatMoney($order['shipping_fee'])) ?></span></div>
         <hr>
         <div class="summary-row summary-total">
-            <strong><?= e__('cart.total') ?></strong>
-            <strong><?= e(money($order['total'])) ?></strong>
+            <strong><?= elang('cart.total') ?></strong>
+            <strong><?= e(formatMoney($order['total'])) ?></strong>
         </div>
     </aside>
 </div>
 
-<?php require base_path('includes/footer.php'); ?>
+<?php require rootPath('includes/footer.php'); ?>

@@ -26,7 +26,7 @@ class Auth
     public static function requireGuest(): bool
     {
         if (self::check()) {
-            redirect_to(self::isAdmin() ? '/admin' : '/');
+            redirectTo(self::isAdmin() ? '/admin' : '/');
             return false;
         }
         return true;
@@ -35,8 +35,8 @@ class Auth
     public static function requireLogin(): bool
     {
         if (!self::check()) {
-            flash('error', __('msg.auth_required'));
-            redirect_to('/login');
+            setFlash('error', lang('msg.auth_required'));
+            redirectTo('/login');
             return false;
         }
         return true;
@@ -45,13 +45,13 @@ class Auth
     public static function requireAdmin(): bool
     {
         if (!self::check()) {
-            flash('error', __('msg.admin_required'));
-            redirect_to('/login');
+            setFlash('error', lang('msg.admin_required'));
+            redirectTo('/login');
             return false;
         }
         if (!self::isAdmin()) {
             http_response_code(403);
-            render_page('403', ['title' => '403'], 'app');
+            renderPage('403', ['title' => '403'], 'app');
             return false;
         }
         return true;
@@ -61,10 +61,10 @@ class Auth
     {
         $errors = [];
         if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = __('msg.val_email');
+            $errors['email'] = lang('msg.val_email');
         }
         if (empty($data['password'])) {
-            $errors['password'] = __('msg.val_password_required');
+            $errors['password'] = lang('msg.val_password_required');
         }
         return $errors;
     }
@@ -73,16 +73,16 @@ class Auth
     {
         $errors = [];
         if (empty($data['name']) || strlen($data['name']) < 2) {
-            $errors['name'] = __('msg.val_name_min');
+            $errors['name'] = lang('msg.val_name_min');
         }
         if (empty($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = __('msg.val_email');
+            $errors['email'] = lang('msg.val_email');
         }
         if (empty($data['password']) || strlen($data['password']) < 6) {
-            $errors['password'] = __('msg.val_password_min');
+            $errors['password'] = lang('msg.val_password_min');
         }
         if (($data['password'] ?? '') !== ($data['password_confirmation'] ?? '')) {
-            $errors['password_confirmation'] = __('msg.val_password_match');
+            $errors['password_confirmation'] = lang('msg.val_password_match');
         }
         return $errors;
     }
@@ -92,11 +92,11 @@ class Auth
         $user = User::findByEmail($email);
 
         if (!$user || !password_verify($password, $user['password'])) {
-            return ['ok' => false, 'message' => __('msg.invalid_credentials')];
+            return ['ok' => false, 'message' => lang('msg.invalid_credentials')];
         }
 
         if ((int) $user['is_active'] !== 1) {
-            return ['ok' => false, 'message' => __('msg.account_disabled')];
+            return ['ok' => false, 'message' => lang('msg.account_disabled')];
         }
 
         $guestSessionId = session_id();
@@ -113,7 +113,7 @@ class Auth
     public function register(array $data): array
     {
         if (User::findByEmail($data['email'])) {
-            return ['ok' => false, 'errors' => ['email' => __('msg.email_taken')]];
+            return ['ok' => false, 'errors' => ['email' => lang('msg.email_taken')]];
         }
 
         $userId = User::create([

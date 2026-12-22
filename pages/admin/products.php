@@ -3,32 +3,32 @@ if (!Auth::requireAdmin()) {
     return;
 }
 
-if (request_method() === 'POST' && isset($routeParams['deleteId'])) {
-    if (!verify_csrf_request()) {
-        redirect_to('/admin/products');
+if (requestMethod() === 'POST' && isset($pageParams['deleteId'])) {
+    if (!verifyCsrf()) {
+        redirectTo('/admin/products');
         return;
     }
 
     try {
-        Product::delete((int) $routeParams['deleteId']);
-        flash('success', __('msg.prod_deleted'));
+        Product::delete((int) $pageParams['deleteId']);
+        setFlash('success', lang('msg.prod_deleted'));
     } catch (Exception $e) {
-        flash('error', __('msg.prod_delete_err'));
+        setFlash('error', lang('msg.prod_delete_err'));
     }
 
-    redirect_to('/admin/products');
+    redirectTo('/admin/products');
     return;
 }
 
 $products = Product::all(['include_inactive' => true]);
-$title = __('admin.products.title');
+$title = lang('admin.products.title');
 
-require base_path('includes/admin_header.php');
+require rootPath('includes/admin_header.php');
 ?>
 
 <div class="admin-toolbar">
-    <p class="muted"><?= e__('admin.products.total', ['count' => count($products)]) ?></p>
-    <a href="<?= e(url('/admin/products/create')) ?>" class="btn btn-sm"><?= e__('dash.add_product') ?></a>
+    <p class="muted"><?= elang('admin.products.total', ['count' => count($products)]) ?></p>
+    <a href="<?= e(siteUrl('/admin/products/create')) ?>" class="btn btn-sm"><?= elang('dash.add_product') ?></a>
 </div>
 
 <div class="card">
@@ -36,13 +36,13 @@ require base_path('includes/admin_header.php');
         <table class="table">
             <thead>
             <tr>
-                <th><?= e__('cart.product') ?></th>
-                <th><?= e__('admin.products.category') ?></th>
-                <th><?= e__('product.sku') ?></th>
-                <th><?= e__('cart.price') ?></th>
-                <th><?= e__('admin.products.stock') ?></th>
-                <th><?= e__('orders.status') ?></th>
-                <th><?= e__('admin.products.actions') ?></th>
+                <th><?= elang('cart.product') ?></th>
+                <th><?= elang('admin.products.category') ?></th>
+                <th><?= elang('product.sku') ?></th>
+                <th><?= elang('cart.price') ?></th>
+                <th><?= elang('admin.products.stock') ?></th>
+                <th><?= elang('orders.status') ?></th>
+                <th><?= elang('admin.products.actions') ?></th>
             </tr>
             </thead>
             <tbody>
@@ -50,13 +50,13 @@ require base_path('includes/admin_header.php');
                 <tr>
                     <td>
                         <div class="table-product">
-                            <img src="<?= e(upload_url($product['image'])) ?>" alt="<?= e($product['name']) ?>">
+                            <img src="<?= e(uploadUrl($product['image'])) ?>" alt="<?= e($product['name']) ?>">
                             <strong><?= e($product['name']) ?></strong>
                         </div>
                     </td>
                     <td><?= e($product['category_name']) ?></td>
                     <td><code><?= e($product['sku']) ?></code></td>
-                    <td><strong><?= e(money($product['price'])) ?></strong></td>
+                    <td><strong><?= e(formatMoney($product['price'])) ?></strong></td>
                     <td>
                         <?php if ((int) $product['stock'] <= 5): ?>
                             <span class="tag tag-warning"><?= (int) $product['stock'] ?></span>
@@ -66,16 +66,16 @@ require base_path('includes/admin_header.php');
                     </td>
                     <td>
                         <?php if ((int) $product['is_active'] === 1): ?>
-                            <span class="tag tag-success"><?= e__('status.active') ?></span>
+                            <span class="tag tag-success"><?= elang('status.active') ?></span>
                         <?php else: ?>
-                            <span class="tag tag-danger"><?= e__('status.hidden') ?></span>
+                            <span class="tag tag-danger"><?= elang('status.hidden') ?></span>
                         <?php endif; ?>
                     </td>
                     <td class="actions-cell">
-                        <a href="<?= e(url('/admin/products/' . $product['id'] . '/edit')) ?>" class="btn btn-sm btn-secondary"><?= e__('admin.products.edit') ?></a>
-                        <form action="<?= e(url('/admin/products/' . $product['id'] . '/delete')) ?>" method="POST" data-confirm="<?= e__('admin.products.delete_confirm') ?>">
-                            <?= csrf_field() ?>
-                            <button type="submit" class="btn btn-sm btn-danger"><?= e__('admin.products.delete') ?></button>
+                        <a href="<?= e(siteUrl('/admin/products/' . $product['id'] . '/edit')) ?>" class="btn btn-sm btn-secondary"><?= elang('admin.products.edit') ?></a>
+                        <form action="<?= e(siteUrl('/admin/products/' . $product['id'] . '/delete')) ?>" method="POST" data-confirm="<?= elang('admin.products.delete_confirm') ?>">
+                            <?= csrfInput() ?>
+                            <button type="submit" class="btn btn-sm btn-danger"><?= elang('admin.products.delete') ?></button>
                         </form>
                     </td>
                 </tr>
@@ -85,4 +85,4 @@ require base_path('includes/admin_header.php');
     </div>
 </div>
 
-<?php require base_path('includes/admin_footer.php'); ?>
+<?php require rootPath('includes/admin_footer.php'); ?>

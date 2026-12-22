@@ -1,6 +1,6 @@
 <?php
-$locale = (string) ($routeParams['locale'] ?? 'en');
-set_locale($locale);
+$locale = (string) ($pageParams['locale'] ?? 'en');
+setLang($locale);
 
 $referer = $_SERVER['HTTP_REFERER'] ?? '';
 if ($referer !== '') {
@@ -19,4 +19,4 @@ if ($referer !== '') {
     }
 }
 
-redirect_to('/');
+redirectTo('/');

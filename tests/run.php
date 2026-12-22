@@ -8,7 +8,8 @@
 ini_set('zend.assertions', '1');
 ini_set('assert.exception', '1');
 
-require_once dirname(__DIR__) . '/config/init.php';
+require_once dirname(__DIR__) . '/config/config.php';
+require_once rootPath('includes/router.php');
 require_once __DIR__ . '/UnitTest.php';
 require_once __DIR__ . '/FeatureTest.php';
 
