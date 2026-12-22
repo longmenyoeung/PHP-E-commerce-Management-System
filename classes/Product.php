@@ -52,11 +52,11 @@ class Product
     {
         return Database::fetchAll(
             'SELECT p.*, c.name AS category_name, c.slug AS category_slug
-             FROM products p
-             INNER JOIN categories c ON c.id = p.category_id
-             WHERE p.is_active = 1 AND p.is_featured = 1
-             ORDER BY p.id DESC
-             LIMIT ' . (int) $limit
+                FROM products p
+                INNER JOIN categories c ON c.id = p.category_id
+                WHERE p.is_active = 1 AND p.is_featured = 1
+                ORDER BY p.id DESC
+                LIMIT ' . (int) $limit
         );
     }
 

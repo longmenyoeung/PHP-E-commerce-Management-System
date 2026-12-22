@@ -47,7 +47,7 @@ class Expense
     {
         return Database::insert(
             'INSERT INTO expenses (supplier_id, user_id, category, title, amount, expense_date, reference, notes)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 !empty($data['supplier_id']) ? (int) $data['supplier_id'] : null,
                 !empty($data['user_id']) ? (int) $data['user_id'] : null,

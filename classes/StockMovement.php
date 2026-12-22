@@ -12,10 +12,10 @@ class StockMovement
     public static function all(array $filters = []): array
     {
         $sql = 'SELECT sm.*,
-                       p.name AS product_name,
-                       p.sku AS product_sku,
-                       s.name AS supplier_name,
-                       u.name AS user_name
+                    p.name AS product_name,
+                    p.sku AS product_sku,
+                    s.name AS supplier_name,
+                    u.name AS user_name
                 FROM stock_movements sm
                 INNER JOIN products p ON p.id = sm.product_id
                 LEFT JOIN suppliers s ON s.id = sm.supplier_id
