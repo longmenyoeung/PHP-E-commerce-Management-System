@@ -7,6 +7,8 @@
  */
 class Order
 {
+    public const PAYMENT_METHODS = ['cod', 'card', 'bank_transfer'];
+
     public static function processPayment(string $method, float $amount): array
     {
         switch ($method) {
@@ -36,14 +38,22 @@ class Order
     public static function validateCheckout(array $data): array
     {
         $errors = [];
-        if (empty($data['shipping_name'])) {
+        $name = trim((string) ($data['shipping_name'] ?? ''));
+        $phone = trim((string) ($data['shipping_phone'] ?? ''));
+        $address = trim((string) ($data['shipping_address'] ?? ''));
+        $paymentMethod = (string) ($data['payment_method'] ?? 'cod');
+
+        if ($name === '' || mb_strlen($name) > 120) {
             $errors['shipping_name'] = lang('msg.checkout_name_req');
         }
-        if (empty($data['shipping_phone'])) {
+        if ($phone === '' || mb_strlen($phone) > 30) {
             $errors['shipping_phone'] = lang('msg.checkout_phone_req');
         }
-        if (empty($data['shipping_address'])) {
+        if ($address === '' || mb_strlen($address) > 1000) {
             $errors['shipping_address'] = lang('msg.checkout_addr_req');
+        }
+        if (!in_array($paymentMethod, self::PAYMENT_METHODS, true)) {
+            $errors['payment_method'] = lang('msg.invalid_payment_method');
         }
         return $errors;
     }
@@ -56,7 +66,11 @@ class Order
             return ['ok' => false, 'message' => lang('msg.order_empty')];
         }
 
-        $paymentMethod = $shippingData['payment_method'] ?? 'cod';
+        $paymentMethod = (string) ($shippingData['payment_method'] ?? 'cod');
+        if (!in_array($paymentMethod, self::PAYMENT_METHODS, true)) {
+            return ['ok' => false, 'message' => lang('msg.invalid_payment_method')];
+        }
+
         $payment = self::processPayment($paymentMethod, $summary['total']);
         if (!$payment['ok']) {
             return ['ok' => false, 'message' => $payment['message'] ?? 'Payment failed.'];
@@ -68,9 +82,15 @@ class Order
             foreach ($summary['items'] as $item) {
                 $productId = (int) $item['product_id'];
                 $qty = (int) $item['quantity'];
-                $productRow = Product::find($productId);
-                $beforeStock = $productRow ? (int) $productRow['stock'] : 0;
-                $unitCost = $productRow ? (float) ($productRow['cost_price'] ?? 0) : 0.0;
+                $productRow = Database::fetch(
+                    'SELECT id, stock, cost_price, is_active FROM products WHERE id = ? FOR UPDATE',
+                    [$productId]
+                );
+                if (!$productRow || (int) $productRow['is_active'] !== 1) {
+                    throw new Exception(lang('msg.cart_unavailable'));
+                }
+                $beforeStock = (int) $productRow['stock'];
+                $unitCost = (float) ($productRow['cost_price'] ?? 0);
 
                 if (Product::decrementStock($productId, $qty) === 0) {
                     throw new Exception(lang('msg.order_no_stock', ['name' => $item['name']]));

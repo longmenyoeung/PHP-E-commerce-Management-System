@@ -386,13 +386,13 @@ class IncomeReport
         ]);
         foreach ($report['orders'] as $order) {
             fputcsv($handle, [
-                $order['order_number'],
-                $order['created_at'],
-                $order['customer_name'],
-                $order['customer_email'],
-                strtoupper($order['payment_method']),
-                ucfirst($order['status']),
-                ucfirst($order['payment_status']),
+                $this->safeCsvCell($order['order_number']),
+                $this->safeCsvCell($order['created_at']),
+                $this->safeCsvCell($order['customer_name']),
+                $this->safeCsvCell($order['customer_email']),
+                $this->safeCsvCell(strtoupper($order['payment_method'])),
+                $this->safeCsvCell(ucfirst($order['status'])),
+                $this->safeCsvCell(ucfirst($order['payment_status'])),
                 number_format((float) $order['subtotal'], 2, '.', ''),
                 number_format((float) $order['tax'], 2, '.', ''),
                 number_format((float) $order['shipping_fee'], 2, '.', ''),
@@ -405,6 +405,18 @@ class IncomeReport
         fclose($handle);
 
         return (string) $csv;
+    }
+
+    /**
+     * Prevents spreadsheet CSV formula injection (=, +, -, @, tab, CR) on untrusted strings.
+     */
+    private function safeCsvCell($value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) && !is_numeric($str)) {
+            return "'" . $str;
+        }
+        return $str;
     }
 
     private function buildProfitTimeline(array $filters, string $whereSql, array $params): array

@@ -18,6 +18,12 @@ if (requestMethod() === 'POST' && isset($pageParams['userId'])) {
         return;
     }
 
+    if ($targetId <= 0 || !User::find($targetId)) {
+        setFlash('error', lang('error.404_title'));
+        redirectTo('/admin/users');
+        return;
+    }
+
     $role = postParam('role') === 'admin' ? 'admin' : 'customer';
     $isActive = (int) postParam('is_active', 1) === 1 ? 1 : 0;
 

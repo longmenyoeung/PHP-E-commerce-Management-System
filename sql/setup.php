@@ -90,7 +90,7 @@ foreach ($demoProducts as $p) {
     if ($catId && !Database::fetch('SELECT id FROM products WHERE slug = ?', [$p[2]])) {
         Database::insert(
             'INSERT INTO products (category_id, name, slug, sku, description, price, cost_price, stock, image, is_featured, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+            tVALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [$catId, $p[1], $p[2], $p[3], $p[4], $p[5], $p[6], $p[7], $p[8], $p[9]]
         );
     }
@@ -117,7 +117,7 @@ if ((int) (Database::fetch('SELECT COUNT(*) AS cnt FROM stock_movements')['cnt']
         $unitCost = (float) $prod['cost_price'];
         Database::insert(
             'INSERT INTO stock_movements (product_id, supplier_id, type, quantity_change, quantity_before, quantity_after, unit_cost, total_cost, reference, notes)
-             VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?)',
+            VALUES (?, ?, ?, ?, 0, ?, ?, ?, ?, ?)',
             [(int) $prod['id'], $supplierId, 'purchase', $qty, $qty, $unitCost, round($qty * $unitCost, 2), 'PO-INIT-001', 'Initial opening inventory from supplier']
         );
     }

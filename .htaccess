@@ -1,0 +1,14 @@
+# Block direct browser access when web root points to project folder instead of public/
+Options -Indexes
+
+# Block all hidden dotfiles (.env, .git, etc.)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# Block internal source, config, SQL, logs, and docs from direct HTTP access
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(classes|config|includes|lang|pages|sql|storage|tests)/ - [F,L]
+    RewriteRule ^(Dockerfile|docker-entrypoint\.sh|.*\.md)$ - [F,L]
+</IfModule>

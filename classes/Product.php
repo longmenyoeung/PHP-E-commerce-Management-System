@@ -7,6 +7,13 @@
  */
 class Product
 {
+    private const ALLOWED_IMAGE_MIMES = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/gif' => 'gif',
+    ];
+
     public static function all(array $filters = []): array
     {
         $sql = 'SELECT p.*, c.name AS category_name, c.slug AS category_slug
@@ -117,10 +124,10 @@ class Product
             if ($imageFile['error'] !== UPLOAD_ERR_OK) {
                 $errors['image'] = lang('msg.val_image_failed');
             } else {
-                $allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
                 $finfo = new finfo(FILEINFO_MIME_TYPE);
                 $mime = $finfo->file($imageFile['tmp_name']);
-                if (!in_array($mime, $allowedMime, true)) {
+                $imageInfo = @getimagesize($imageFile['tmp_name']);
+                if (!isset(self::ALLOWED_IMAGE_MIMES[$mime]) || $imageInfo === false) {
                     $errors['image'] = lang('msg.val_image_type');
                 } elseif ($imageFile['size'] > 3 * 1024 * 1024) {
                     $errors['image'] = lang('msg.val_image_size');
@@ -140,7 +147,7 @@ class Product
 
         $productId = Database::insert(
             'INSERT INTO products (category_id, name, slug, sku, description, price, cost_price, stock, image, is_featured, is_active)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 (int) $data['category_id'],
                 $data['name'],
@@ -284,12 +291,18 @@ class Product
             return null;
         }
 
-        $uploadDir = rootPath('public/uploads/products');
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0775, true);
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']);
+        if (!isset(self::ALLOWED_IMAGE_MIMES[$mime]) || @getimagesize($file['tmp_name']) === false) {
+            return null;
         }
 
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION)) ?: 'jpg';
+        $uploadDir = rootPath('public/uploads/products');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $ext = self::ALLOWED_IMAGE_MIMES[$mime];
         $fileName = 'prod_' . bin2hex(random_bytes(8)) . '.' . $ext;
         $destination = $uploadDir . DIRECTORY_SEPARATOR . $fileName;
 

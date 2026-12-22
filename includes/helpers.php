@@ -30,10 +30,11 @@ function uploadUrl(?string $path): string
     if (empty($path)) {
         return assetUrl('images/placeholder-product.svg');
     }
-    if (strpos($path, 'http://') === 0 || strpos($path, 'https://') === 0) {
-        return $path;
+    $clean = trim((string) $path);
+    if (strpos($clean, 'http://') === 0 || strpos($clean, 'https://') === 0) {
+        return $clean;
     }
-    return siteUrl(ltrim($path, '/'));
+    return siteUrl(ltrim(str_replace('..', '', $clean), '/'));
 }
 
 function e($value): string
@@ -95,18 +96,78 @@ function getParam(string $key, $default = '')
 
 function redirectTo(string $path, int $status = 302): void
 {
+    $target = str_replace(["\r", "\n"], '', siteUrl($path));
     if (!headers_sent()) {
         http_response_code($status);
-        header('Location: ' . siteUrl($path));
+        header('Location: ' . $target);
     }
     if (PHP_SAPI !== 'cli') {
         exit;
     }
 }
 
+function isHttpsRequest(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off') {
+        return true;
+    }
+    if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https') {
+        return true;
+    }
+    return (int) ($_SERVER['SERVER_PORT'] ?? 0) === 443;
+}
+
+function sendSecurityHeaders(): void
+{
+    if (headers_sent()) {
+        return;
+    }
+    header_remove('X-Powered-By');
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+}
+
+function safeLocalReferer(): ?string
+{
+    $referer = trim((string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    $referer = str_replace(["\r", "\n", "\0"], '', $referer);
+    if ($referer === '') {
+        return null;
+    }
+
+    $parts = parse_url($referer);
+    if ($parts === false) {
+        return null;
+    }
+
+    if (!empty($parts['scheme']) && !in_array(strtolower($parts['scheme']), ['http', 'https'], true)) {
+        return null;
+    }
+
+    if (!empty($parts['host'])) {
+        $refHost = strtolower($parts['host']);
+        $curHostHeader = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
+        $curHostOnly = explode(':', $curHostHeader)[0];
+        if ($curHostOnly === '' || ($refHost !== $curHostOnly && $refHost !== $curHostHeader)) {
+            return null;
+        }
+    }
+
+    $path = $parts['path'] ?? '/';
+    if ($path === '' || $path[0] !== '/' || (isset($path[1]) && $path[1] === '/')) {
+        return null;
+    }
+
+    return $path . (!empty($parts['query']) ? '?' . $parts['query'] : '');
+}
+
 function redirectBack(string $fallback = '/'): void
 {
-    $target = !empty($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : siteUrl($fallback);
+    $safeReferer = safeLocalReferer();
+    $target = $safeReferer !== null ? $safeReferer : str_replace(["\r", "\n"], '', siteUrl($fallback));
     if (!headers_sent()) {
         http_response_code(302);
         header('Location: ' . $target);
@@ -150,7 +211,12 @@ function csrfInput(): string
 
 function verifyCsrf(): bool
 {
-    $token = $_POST['_token'] ?? ($_GET['_token'] ?? '');
+    if (requestMethod() !== 'POST') {
+        setFlash('error', lang('msg.csrf_invalid'));
+        return false;
+    }
+
+    $token = $_POST['_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if (empty($token) || empty($_SESSION['_csrf_token'])) {
         setFlash('error', lang('msg.csrf_invalid'));
         return false;

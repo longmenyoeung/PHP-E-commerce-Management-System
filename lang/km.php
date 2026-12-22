@@ -447,7 +447,7 @@ return [
     'msg.val_product_cost' => 'តម្លៃដើមត្រូវតែជាលេខមិនអវិជ្ជមាន។',
     'msg.val_product_stock' => 'ចំនួនស្តុកត្រូវតែ 0 ឬធំជាង។',
     'msg.val_image_failed' => 'ការផ្ទុករូបភាពបរាជ័យ។ សូមព្យាយាមម្តងទៀត។',
-    'msg.val_image_type' => 'អនុញ្ញាតតែរូបភាព JPG, PNG, GIF, WEBP ឬ SVG ប៉ុណ្ណោះ។',
+    'msg.val_image_type' => 'អនុញ្ញាតតែរូបភាព JPG, PNG, GIF ឬ WEBP ប៉ុណ្ណោះ។',
     'msg.val_image_size' => 'ទំហំរូបភាពត្រូវតែតូចជាង 3 MB។',
     'msg.cart_unavailable' => 'ទំនិញនេះមិនអាចរកបានទៀតទេ។',
     'msg.cart_stock_limit' => 'មានក្នុងស្តុកតែ :stock ឯកតាប៉ុណ្ណោះ។',
@@ -500,4 +500,6 @@ return [
     'msg.stock_cost_neg' => 'តម្លៃដើមមិនអាចអវិជ្ជមានបានទេ។',
     'msg.stock_insufficient' => 'ស្តុកមិនគ្រប់គ្រាន់ទេ។ ស្តុកបច្ចុប្បន្នមាន :stock។',
     'msg.stock_recorded' => 'បានកត់ត្រាចលនាស្តុក (:name: :before → :after)។',
+    'msg.login_throttled' => 'ការព្យាយាមចូលខុសច្រើនដងពេក។ សូមរង់ចាំ :minutes នាទី រួចព្យាយាមម្តងទៀត។',
+    'msg.invalid_payment_method' => 'វិធីសាស្ត្រទូទាត់ដែលបានជ្រើសរើសមិនត្រឹមត្រូវទេ។',
 ];

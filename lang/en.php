@@ -447,7 +447,7 @@ return [
     'msg.val_product_cost' => 'Cost price must be a valid non-negative number.',
     'msg.val_product_stock' => 'Stock must be 0 or greater.',
     'msg.val_image_failed' => 'Image upload failed. Please try again.',
-    'msg.val_image_type' => 'Only JPG, PNG, GIF, WEBP, or SVG images are allowed.',
+    'msg.val_image_type' => 'Only JPG, PNG, GIF, or WEBP images are allowed.',
     'msg.val_image_size' => 'Image must be smaller than 3 MB.',
     'msg.cart_unavailable' => 'Product is no longer available.',
     'msg.cart_stock_limit' => 'Only :stock unit(s) available in stock.',
@@ -500,4 +500,6 @@ return [
     'msg.stock_cost_neg' => 'Unit cost cannot be negative.',
     'msg.stock_insufficient' => 'Insufficient stock. Current stock is :stock.',
     'msg.stock_recorded' => 'Stock movement recorded (:name: :before → :after).',
+    'msg.login_throttled' => 'Too many failed login attempts. Please wait :minutes minute(s) and try again.',
+    'msg.invalid_payment_method' => 'Selected payment method is not supported.',
 ];

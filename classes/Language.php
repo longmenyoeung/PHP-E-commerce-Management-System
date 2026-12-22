@@ -26,6 +26,8 @@ class Language
             setcookie('locale', $target, [
                 'expires' => time() + (86400 * 365),
                 'path' => '/',
+                'secure' => isHttpsRequest(),
+                'httponly' => true,
                 'samesite' => 'Lax',
             ]);
         }

@@ -21,8 +21,8 @@ class User
     {
         return Database::fetchAll(
             'SELECT id, name, email, role, phone, address, is_active, created_at
-             FROM users
-             ORDER BY id DESC'
+            FROM users
+            ORDER BY id DESC'
         );
     }
 

@@ -18,15 +18,34 @@ class FeatureTest
         assert($status === 200 && str_contains($homeHtml, 'Featured Products'), 'Home page should render Featured Products');
         $results[] = 'Route GET /: PASS';
 
-        // 2. Admin guard blocks guest access
+        // 2. Admin guard blocks guest access & stale/invalid sessions
         $_SERVER['REQUEST_URI'] = '/admin';
         ob_start();
         routeRequest('GET', '/admin');
         ob_end_clean();
         assert(str_contains(getFlash('error') ?? '', 'admin'), 'Auth::requireAdmin should block guests');
-        $results[] = 'Auth::requireAdmin guest protection: PASS';
 
-        // 3. Cart & Transactional Order placement + StockMovement logging
+        $_SESSION['user'] = ['id' => 999999999, 'role' => 'admin', 'name' => 'Fake', 'email' => 'fake@example.com'];
+        ob_start();
+        routeRequest('GET', '/admin');
+        ob_end_clean();
+        assert(!Auth::check(), 'Non-existent user session must be invalidated');
+        $results[] = 'Auth::requireAdmin guest & live-DB check: PASS';
+
+        // 3. Brute-force login rate limiter blocks after 5 failed attempts
+        $throttleEmail = 'bruteforce-test-' . bin2hex(random_bytes(4)) . '@example.com';
+        $auth = new Auth();
+        for ($i = 0; $i < 5; $i++) {
+            $fail = $auth->attemptLogin($throttleEmail, 'wrong-password');
+            assert($fail['ok'] === false, 'Wrong login must fail');
+        }
+        $locked = $auth->attemptLogin($throttleEmail, 'wrong-password');
+        assert($locked['ok'] === false && str_contains($locked['message'], 'minute'), '6th login attempt must be rate-limited');
+        $throttleFile = rootPath('storage/cache/login_attempts/' . hash('sha256', '127.0.0.1|' . $throttleEmail) . '.json');
+        @unlink($throttleFile);
+        $results[] = 'Login brute-force throttling: PASS';
+
+        // 4. Cart & Transactional Order placement + StockMovement logging
         $customer = User::findByEmail('customer@example.com');
         assert($customer !== null, 'Seeded customer must exist');
 
@@ -64,7 +83,7 @@ class FeatureTest
 
         $results[] = 'Cart + Transactional Order::placeOrder: PASS';
 
-        // 4. IncomeReport reconciliation test
+        // 5. IncomeReport reconciliation test
         $income = new IncomeReport();
         foreach (['day', 'week', 'month', 'year'] as $g) {
             $filters = $income->resolveFilters(['period' => 'all', 'groupby' => $g]);

@@ -4,7 +4,7 @@
  * Plain PHP Configuration & Startup
  *
  * Defines database/store constants, registers the classes/ autoloader,
- * loads helper functions, and starts the PHP session.
+ * configures secure sessions and HTTP security headers, and loads helpers.
  */
 
 define('ROOT_PATH', dirname(__DIR__));
@@ -47,7 +47,7 @@ if (file_exists($envPath)) {
 // Application constants
 define('APP_NAME', (string) readEnv('APP_NAME', 'ShopLite E-Commerce'));
 define('APP_ENV', (string) readEnv('APP_ENV', 'local'));
-define('APP_DEBUG', filter_var(readEnv('APP_DEBUG', true), FILTER_VALIDATE_BOOLEAN));
+define('APP_DEBUG', filter_var(readEnv('APP_DEBUG', APP_ENV !== 'production'), FILTER_VALIDATE_BOOLEAN));
 define('APP_URL', (string) readEnv('APP_URL', 'http://localhost'));
 define('APP_CURRENCY', '$');
 define('TAX_RATE', 0.08);
@@ -65,7 +65,8 @@ define('DB_CHARSET', 'utf8mb4');
 
 // Autoload classes from classes/*.php
 spl_autoload_register(function (string $className): void {
-    $classFile = rootPath('classes/' . $className . '.php');
+    $safeName = basename(str_replace('\\', '/', $className));
+    $classFile = rootPath('classes/' . $safeName . '.php');
     if (file_exists($classFile)) {
         require_once $classFile;
     }
@@ -73,8 +74,24 @@ spl_autoload_register(function (string $className): void {
 
 require_once rootPath('includes/helpers.php');
 
-if (PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
-    session_start();
+// Start hardened session and send HTTP security headers for web requests
+if (PHP_SAPI !== 'cli') {
+    if (session_status() === PHP_SESSION_NONE) {
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.cookie_httponly', '1');
+
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path' => '/',
+            'secure' => isHttpsRequest(),
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+        session_start();
+    }
+
+    sendSecurityHeaders();
 }
 
 if (APP_DEBUG) {
@@ -82,5 +99,6 @@ if (APP_DEBUG) {
     error_reporting(E_ALL);
 } else {
     ini_set('display_errors', '0');
-    error_reporting(0);
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+    ini_set('log_errors', '1');
 }
