@@ -32,7 +32,21 @@ body {
 
 body.lang-km {
     font-family: "Khmer OS Siemreap", "Khmer OS Seamreap", "Siemreap", "Noto Sans Khmer", "Times New Roman", Times, sans-serif;
-    line-height: 1.65;
+    line-height: 1.75;
+}
+body.lang-km h1,
+body.lang-km h2,
+body.lang-km h3,
+body.lang-km h4 {
+    line-height: 1.55;
+}
+body.lang-km .hero-eyebrow,
+body.lang-km .admin-nav-label {
+    letter-spacing: 0;
+    text-transform: none;
+}
+body.lang-km .btn {
+    line-height: 1.45;
 }
 
 button, input, select, textarea {
@@ -359,14 +373,14 @@ a:hover { text-decoration: underline; }
 
 .hero {
     background: linear-gradient(135deg, #fffaf5 0%, #ffffff 55%, #f8fafc 100%);
-    padding: 40px 36px;
+    padding: 36px 36px;
     margin-bottom: 24px;
     border-radius: 20px;
 }
 .hero-editorial {
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr;
-    gap: 28px;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 20px;
     align-items: center;
     overflow: hidden;
 }
@@ -383,9 +397,13 @@ a:hover { text-decoration: underline; }
 }
 .hero h1 {
     margin: 14px 0 12px;
-    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
-    line-height: 1.15;
+    font-size: clamp(1.8rem, 3vw, 2.65rem);
+    line-height: 1.18;
     color: var(--ink);
+}
+body.lang-km .hero h1 {
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+    line-height: 1.62;
 }
 .hero-subtitle {
     margin: 0;
@@ -396,15 +414,18 @@ a:hover { text-decoration: underline; }
 .hero-actions { display: flex; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
 .hero-showcase {
     position: relative;
-    min-height: 410px;
+    width: 100%;
+    max-width: 450px;
+    min-height: 390px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px 12px;
+    padding: 12px;
 }
 .hero-glow {
     position: absolute;
-    inset: 6% 10%;
+    inset: 6% 12%;
     border-radius: 999px;
     background: radial-gradient(circle at 55% 55%, rgba(234, 88, 12, 0.24), rgba(249, 115, 22, 0.08) 55%, transparent 75%);
     filter: blur(12px);
@@ -413,7 +434,7 @@ a:hover { text-decoration: underline; }
 .hero-portrait-frame {
     position: relative;
     z-index: 1;
-    width: 275px;
+    width: 270px;
     max-width: 100%;
     aspect-ratio: 4 / 5;
     border-radius: 22px;
@@ -438,12 +459,12 @@ a:hover { text-decoration: underline; }
 .hero-mini-card {
     position: absolute;
     pointer-events: auto;
-    width: 198px;
-    background: rgba(255, 255, 255, 0.95);
+    width: 178px;
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(8px);
     border: 1px solid #eef0f4;
     border-radius: 14px;
-    padding: 10px 12px;
+    padding: 10px 11px;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -451,10 +472,10 @@ a:hover { text-decoration: underline; }
     color: var(--ink);
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
-.float-pos-0 { top: 18px; left: 0; }
-.float-pos-1 { top: 34px; right: 0; }
-.float-pos-2 { bottom: 28px; left: 4px; }
-.float-pos-3 { bottom: 14px; right: 4px; }
+.float-pos-0 { top: 20px; left: 0; }
+.float-pos-1 { top: 36px; right: 0; }
+.float-pos-2 { bottom: 26px; left: 6px; }
+.float-pos-3 { bottom: 14px; right: 6px; }
 .hero-mini-card:hover {
     transform: translateY(-4px);
     border-color: #fed7aa;
@@ -1124,16 +1145,17 @@ a:hover { text-decoration: underline; }
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .hero-mini-card {
-        width: 178px;
+        width: 168px;
     }
 }
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     .hero-editorial {
         grid-template-columns: 1fr;
         padding: 28px 22px;
         gap: 24px;
     }
     .hero-showcase {
+        max-width: none;
         min-height: 0;
         flex-direction: column;
         gap: 16px;
@@ -1153,6 +1175,8 @@ a:hover { text-decoration: underline; }
         position: static;
         width: auto;
     }
+}
+@media (max-width: 900px) {
     .trust-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         padding: 18px;
