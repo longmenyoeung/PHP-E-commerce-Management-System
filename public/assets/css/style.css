@@ -2155,6 +2155,12 @@ body.lang-km .sku-input-wrap input {
     .app-modal-body {
         padding: 16px;
     }
+    .app-modal .form-row {
+        grid-template-columns: 1fr;
+    }
+    .app-modal-actions {
+        flex-wrap: wrap;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
