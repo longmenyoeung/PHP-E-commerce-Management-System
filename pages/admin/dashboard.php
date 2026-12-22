@@ -20,7 +20,7 @@ require rootPath('includes/admin_header.php');
     <p class="muted"><?= elang('dash.overview') ?></p>
     <div class="actions-cell">
         <a href="<?= e(siteUrl('/admin/income')) ?>" class="btn btn-sm btn-secondary"><?= elang('dash.income_report') ?></a>
-        <a href="<?= e(siteUrl('/admin/products/create')) ?>" class="btn btn-sm"><?= elang('dash.add_product') ?></a>
+        <a href="<?= e(siteUrl('/admin/products?open=create')) ?>" class="btn btn-sm"><?= elang('dash.add_product') ?></a>
         <a href="<?= e(siteUrl('/admin/orders')) ?>" class="btn btn-sm btn-secondary"><?= elang('dash.view_orders') ?></a>
     </div>
 </div>

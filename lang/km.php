@@ -265,6 +265,8 @@ return [
     'admin.categories.cat_name' => 'ឈ្មោះប្រភេទទំនិញ',
     'admin.categories.desc_placeholder' => 'ការពិពណ៌នា',
     'admin.categories.create_btn' => 'បង្កើតប្រភេទ',
+    'admin.categories.edit_title' => 'កែប្រែប្រភេទទំនិញ',
+    'admin.categories.slug' => 'Slug',
 
     'admin.orders.title' => 'គ្រប់គ្រងការបញ្ជាទិញ',
     'admin.orders.total' => 'ការបញ្ជាទិញសរុប :count',
@@ -302,6 +304,13 @@ return [
     'admin.suppliers.email' => 'អ៊ីមែល',
     'admin.suppliers.address' => 'អាសយដ្ឋាន',
     'admin.suppliers.notes' => 'កំណត់សម្គាល់',
+    'admin.suppliers.edit_title' => 'កែប្រែអ្នកផ្គត់ផ្គង់',
+    'admin.suppliers.update_btn' => 'រក្សាទុកអ្នកផ្គត់ផ្គង់',
+    'modal.confirm_title' => 'បញ្ជាក់ការលុប',
+    'modal.cancel' => 'បោះបង់',
+    'modal.confirm_delete' => 'បាទ/ចាស លុប',
+    'modal.confirm_action' => 'បញ្ជាក់',
+    'modal.close' => 'បិទ',
 
     'admin.stock.subtitle' => 'កំណត់ត្រាចលនាស្តុកពេញលេញ៖ ទិញពីអ្នកផ្គត់ផ្គង់ លក់ចេញ និងកែតម្រូវស្តុក។',
     'admin.stock.manage_suppliers' => 'គ្រប់គ្រងអ្នកផ្គត់ផ្គង់',

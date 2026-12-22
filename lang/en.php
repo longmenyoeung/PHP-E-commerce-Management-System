@@ -265,6 +265,8 @@ return [
     'admin.categories.cat_name' => 'Category Name',
     'admin.categories.desc_placeholder' => 'Description',
     'admin.categories.create_btn' => 'Create Category',
+    'admin.categories.edit_title' => 'Edit Category',
+    'admin.categories.slug' => 'Slug',
 
     'admin.orders.title' => 'Manage Orders',
     'admin.orders.total' => ':count total order(s)',
@@ -302,6 +304,13 @@ return [
     'admin.suppliers.email' => 'Email',
     'admin.suppliers.address' => 'Address',
     'admin.suppliers.notes' => 'Notes',
+    'admin.suppliers.edit_title' => 'Edit Supplier',
+    'admin.suppliers.update_btn' => 'Save Supplier',
+    'modal.confirm_title' => 'Confirm Deletion',
+    'modal.cancel' => 'Cancel',
+    'modal.confirm_delete' => 'Yes, Delete',
+    'modal.confirm_action' => 'Confirm',
+    'modal.close' => 'Close',
 
     'admin.stock.subtitle' => 'Full inventory audit trail across supplier purchases, customer sales, and stock adjustments.',
     'admin.stock.manage_suppliers' => 'Manage Suppliers',

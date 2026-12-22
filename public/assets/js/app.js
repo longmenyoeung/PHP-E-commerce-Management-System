@@ -1,11 +1,104 @@
-// Confirmation prompt for destructive forms (delete / clear cart)
-document.addEventListener('submit', function (event) {
-    const form = event.target;
-    const message = form.getAttribute('data-confirm');
-    if (message && !window.confirm(message)) {
+// Global Modal & Custom Confirmation Dialog Manager (replaces browser window.confirm)
+(function () {
+    let pendingConfirmForm = null;
+
+    const openModal = function (modal) {
+        if (!modal) return;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+        const firstInput = modal.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])');
+        if (firstInput) {
+            setTimeout(function () { firstInput.focus(); }, 30);
+        }
+    };
+
+    const closeModal = function (modal) {
+        if (!modal) return;
+        modal.hidden = true;
+        if (!document.querySelector('.app-modal-backdrop:not([hidden])')) {
+            const sidebar = document.getElementById('admin-sidebar');
+            if (!sidebar || !sidebar.classList.contains('is-open')) {
+                document.body.style.overflow = '';
+            }
+        }
+    };
+
+    window.AppModal = { open: openModal, close: closeModal };
+
+    // Intercept destructive form submissions (data-confirm) with a styled modal popup
+    const confirmModal = document.getElementById('app-confirm-modal');
+    const confirmTitleEl = document.getElementById('app-confirm-title');
+    const confirmMsgEl = document.getElementById('app-confirm-message');
+    const confirmSubmitBtn = document.getElementById('app-confirm-submit');
+
+    document.addEventListener('submit', function (event) {
+        const form = event.target;
+        const message = form.getAttribute('data-confirm');
+        if (!message) return;
+
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+            return;
+        }
+
         event.preventDefault();
+        if (!confirmModal || !confirmMsgEl || !confirmSubmitBtn) {
+            if (window.confirm(message)) {
+                form.dataset.confirmed = '1';
+                form.submit();
+            }
+            return;
+        }
+
+        const i18n = window.APP_I18N || {};
+        pendingConfirmForm = form;
+        if (confirmTitleEl) {
+            confirmTitleEl.textContent = form.getAttribute('data-confirm-title') || i18n.confirmTitle || 'Confirm';
+        }
+        confirmMsgEl.textContent = message;
+        confirmSubmitBtn.textContent = form.getAttribute('data-confirm-btn') || i18n.confirmDelete || 'Confirm';
+        openModal(confirmModal);
+    });
+
+    if (confirmSubmitBtn) {
+        confirmSubmitBtn.addEventListener('click', function () {
+            if (!pendingConfirmForm) return;
+            const formToSubmit = pendingConfirmForm;
+            pendingConfirmForm = null;
+            closeModal(confirmModal);
+            formToSubmit.dataset.confirmed = '1';
+            formToSubmit.submit();
+        });
     }
-});
+
+    // Generic modal close handlers (close button, backdrop click, Escape key)
+    document.addEventListener('click', function (event) {
+        const closeTrigger = event.target.closest('[data-modal-close]');
+        if (closeTrigger) {
+            closeModal(closeTrigger.closest('.app-modal-backdrop'));
+            return;
+        }
+
+        if (event.target.classList && event.target.classList.contains('app-modal-backdrop')) {
+            closeModal(event.target);
+            return;
+        }
+
+        const openTrigger = event.target.closest('[data-open-modal]');
+        if (openTrigger) {
+            const targetId = openTrigger.getAttribute('data-open-modal');
+            openModal(document.getElementById(targetId));
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        const opened = document.querySelectorAll('.app-modal-backdrop:not([hidden])');
+        if (opened.length) {
+            closeModal(opened[opened.length - 1]);
+        }
+    });
+})();
 
 // Show / hide password toggle on auth forms
 document.addEventListener('click', function (event) {
@@ -326,4 +419,156 @@ document.addEventListener('click', function (event) {
     targets.forEach(function (el) {
         observer.observe(el);
     });
+})();
+
+// Admin CRUD Popup Modals (Products, Categories, Suppliers)
+(function () {
+    if (!window.AppModal) return;
+    const i18n = window.APP_I18N || {};
+
+    // 1. Product Add / Edit Popup Modal
+    const prodModal = document.getElementById('product-modal');
+    if (prodModal) {
+        const form = document.getElementById('product-modal-form');
+        const titleEl = document.getElementById('product-modal-title');
+        const submitBtn = document.getElementById('product-modal-submit');
+        const previewWrap = document.getElementById('pm-image-preview-wrap');
+        const previewImg = document.getElementById('pm-image-preview');
+        const fileInput = document.getElementById('pm-image');
+        const storeUrl = form.getAttribute('data-store-url');
+
+        const openProductModal = function (mode, data) {
+            form.reset();
+            if (mode === 'edit' && data) {
+                titleEl.textContent = i18n.editProductTitle || 'Edit Product';
+                submitBtn.textContent = i18n.updateProductBtn || 'Update Product';
+                form.action = data.update_url;
+                document.getElementById('pm-name').value = data.name || '';
+                document.getElementById('pm-category').value = data.category_id || '';
+                document.getElementById('pm-sku').value = data.sku || '';
+                document.getElementById('pm-price').value = data.price || '0.00';
+                document.getElementById('pm-cost').value = data.cost_price || '0.00';
+                document.getElementById('pm-stock').value = data.stock ?? '0';
+                document.getElementById('pm-description').value = data.description || '';
+                document.getElementById('pm-featured').checked = Boolean(Number(data.is_featured));
+                document.getElementById('pm-active').checked = Boolean(Number(data.is_active));
+                if (previewWrap && previewImg && data.image_url) {
+                    previewImg.src = data.image_url;
+                    previewWrap.hidden = false;
+                } else if (previewWrap) {
+                    previewWrap.hidden = true;
+                }
+            } else {
+                titleEl.textContent = i18n.addProductTitle || 'Add New Product';
+                submitBtn.textContent = i18n.createProductBtn || 'Create Product';
+                form.action = storeUrl;
+                document.getElementById('pm-featured').checked = false;
+                document.getElementById('pm-active').checked = true;
+                if (previewWrap) previewWrap.hidden = true;
+            }
+            window.AppModal.open(prodModal);
+        };
+
+        if (fileInput && previewWrap && previewImg) {
+            fileInput.addEventListener('change', function () {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewWrap.hidden = false;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-open-product-modal]');
+            if (!btn) return;
+            const mode = btn.getAttribute('data-open-product-modal');
+            let payload = null;
+            if (mode === 'edit') {
+                try {
+                    payload = JSON.parse(btn.getAttribute('data-product') || '{}');
+                } catch (e) {
+                    payload = null;
+                }
+            }
+            openProductModal(mode, payload);
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('open') === 'create') {
+            openProductModal('create', null);
+        }
+    }
+
+    // 2. Category Add / Edit Popup Modal
+    const catModal = document.getElementById('category-modal');
+    if (catModal) {
+        const form = document.getElementById('category-modal-form');
+        const titleEl = document.getElementById('category-modal-title');
+        const submitBtn = document.getElementById('category-modal-submit');
+        const storeUrl = form.getAttribute('data-store-url');
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-open-category-modal]');
+            if (!btn) return;
+            const mode = btn.getAttribute('data-open-category-modal');
+            form.reset();
+            if (mode === 'edit') {
+                let data = {};
+                try { data = JSON.parse(btn.getAttribute('data-category') || '{}'); } catch (e) {}
+                titleEl.textContent = i18n.editCategoryTitle || 'Edit Category';
+                submitBtn.textContent = i18n.saveCategoryBtn || 'Save';
+                form.action = data.update_url || storeUrl;
+                document.getElementById('cm-name').value = data.name || '';
+                document.getElementById('cm-description').value = data.description || '';
+            } else {
+                titleEl.textContent = i18n.addCategoryTitle || 'Add New Category';
+                submitBtn.textContent = i18n.createCategoryBtn || 'Create Category';
+                form.action = storeUrl;
+            }
+            window.AppModal.open(catModal);
+        });
+    }
+
+    // 3. Supplier Add / Edit Popup Modal
+    const supModal = document.getElementById('supplier-modal');
+    if (supModal) {
+        const form = document.getElementById('supplier-modal-form');
+        const titleEl = document.getElementById('supplier-modal-title');
+        const submitBtn = document.getElementById('supplier-modal-submit');
+        const activeWrap = document.getElementById('sm-active-wrap');
+        const storeUrl = form.getAttribute('data-store-url');
+
+        document.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-open-supplier-modal]');
+            if (!btn) return;
+            const mode = btn.getAttribute('data-open-supplier-modal');
+            form.reset();
+            if (mode === 'edit') {
+                let data = {};
+                try { data = JSON.parse(btn.getAttribute('data-supplier') || '{}'); } catch (e) {}
+                titleEl.textContent = i18n.editSupplierTitle || 'Edit Supplier';
+                submitBtn.textContent = i18n.saveSupplierBtn || 'Save Supplier';
+                form.action = data.update_url || storeUrl;
+                document.getElementById('supm-name').value = data.name || '';
+                document.getElementById('supm-contact').value = data.contact_name || '';
+                document.getElementById('supm-phone').value = data.phone || '';
+                document.getElementById('supm-email').value = data.email || '';
+                document.getElementById('supm-address').value = data.address || '';
+                document.getElementById('supm-notes').value = data.notes || '';
+                document.getElementById('supm-active').checked = Boolean(Number(data.is_active ?? 1));
+                if (activeWrap) activeWrap.hidden = false;
+            } else {
+                titleEl.textContent = i18n.addSupplierTitle || 'Add Supplier';
+                submitBtn.textContent = i18n.addSupplierTitle || 'Add Supplier';
+                form.action = storeUrl;
+                document.getElementById('supm-active').checked = true;
+                if (activeWrap) activeWrap.hidden = true;
+            }
+            window.AppModal.open(supModal);
+        });
+    }
 })();

@@ -4,10 +4,13 @@ $cartSummary = (new Cart())->getSummary();
 $cartCount = $cartSummary['item_count'] ?? 0;
 $user = currentUser();
 $scriptVer = @filemtime(rootPath('public/assets/js/app.js')) ?: 1;
-$jsI18n = $jsI18n ?? [
+$jsI18n = array_merge([
     'show' => lang('auth.show'),
     'hide' => lang('auth.hide'),
-];
+    'confirmTitle' => lang('modal.confirm_action'),
+    'confirmDelete' => lang('modal.confirm_action'),
+    'cancel' => lang('modal.cancel'),
+], $jsI18n ?? []);
 ?>
 </main>
 
@@ -70,6 +73,22 @@ $jsI18n = $jsI18n ?? [
         </div>
     </div>
 </footer>
+
+<div class="app-modal-backdrop" id="app-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="app-confirm-title">
+    <div class="app-modal app-modal--sm">
+        <div class="app-modal-body app-confirm-body">
+            <span class="app-confirm-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            </span>
+            <h3 id="app-confirm-title"><?= elang('modal.confirm_action') ?></h3>
+            <p class="muted" id="app-confirm-message"></p>
+            <div class="app-modal-actions app-confirm-actions">
+                <button type="button" class="btn btn-secondary" data-modal-close><?= elang('modal.cancel') ?></button>
+                <button type="button" class="btn btn-danger" id="app-confirm-submit"><?= elang('modal.confirm_action') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script>window.APP_I18N = <?= json_encode($jsI18n, JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= e(assetUrl('js/app.js')) ?>?v=<?= (int) $scriptVer ?>"></script>

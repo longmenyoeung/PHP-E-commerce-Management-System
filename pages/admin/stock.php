@@ -47,7 +47,10 @@ require rootPath('includes/admin_header.php');
 
 <div class="admin-toolbar">
     <p class="muted"><?= elang('admin.stock.subtitle') ?></p>
-    <a href="<?= e(siteUrl('/admin/suppliers')) ?>" class="btn btn-sm btn-secondary"><?= elang('admin.stock.manage_suppliers') ?> &rarr;</a>
+    <div class="actions-cell">
+        <a href="<?= e(siteUrl('/admin/suppliers')) ?>" class="btn btn-sm btn-secondary"><?= elang('admin.stock.manage_suppliers') ?> &rarr;</a>
+        <button type="button" class="btn btn-sm" data-open-modal="stock-modal">+ <?= elang('admin.stock.record_btn') ?></button>
+    </div>
 </div>
 
 <div class="stats-grid">
@@ -80,60 +83,6 @@ require rootPath('includes/admin_header.php');
         </div>
     </div>
 </div>
-
-<section class="card income-filter-card">
-    <h3 class="admin-card-title"><?= elang('admin.stock.record_title') ?></h3>
-    <form action="<?= e(siteUrl('/admin/stock')) ?>" method="POST" class="income-filter-form">
-        <?= csrfInput() ?>
-        <div class="income-filter-field">
-            <label for="sm_product"><?= elang('cart.product') ?></label>
-            <select id="sm_product" name="product_id" required>
-                <option value=""><?= elang('admin.stock.select_product') ?></option>
-                <?php foreach ($products as $p): ?>
-                    <option value="<?= (int) $p['id'] ?>">
-                        <?= e($p['name']) ?> (<?= elang('admin.products.stock') ?>: <?= (int) $p['stock'] ?>)
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_type"><?= elang('admin.stock.movement_type') ?></label>
-            <select id="sm_type" name="type" required>
-                <?php foreach ($manualTypes as $tKey => $tLabel): ?>
-                    <option value="<?= e($tKey) ?>"><?= e($tLabel) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_supplier"><?= elang('admin.stock.supplier_opt') ?></label>
-            <select id="sm_supplier" name="supplier_id">
-                <option value=""><?= elang('admin.stock.none') ?></option>
-                <?php foreach ($suppliers as $sup): ?>
-                    <option value="<?= (int) $sup['id'] ?>"><?= e($sup['name']) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_qty"><?= elang('cart.quantity') ?></label>
-            <input id="sm_qty" type="number" name="quantity" min="1" value="1" required>
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_cost"><?= elang('admin.stock.unit_cost') ?></label>
-            <input id="sm_cost" type="number" name="unit_cost" step="0.01" min="0" placeholder="<?= elang('admin.stock.auto_blank') ?>">
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_ref"><?= elang('admin.stock.reference') ?></label>
-            <input id="sm_ref" type="text" name="reference" placeholder="PO-2026-04">
-        </div>
-        <div class="income-filter-field">
-            <label for="sm_notes"><?= elang('admin.suppliers.notes') ?></label>
-            <input id="sm_notes" type="text" name="notes" placeholder="">
-        </div>
-        <div class="income-filter-actions">
-            <button type="submit" class="btn btn-sm"><?= elang('admin.stock.record_btn') ?></button>
-        </div>
-    </form>
-</section>
 
 <section class="card income-filter-card">
     <form action="<?= e(siteUrl('/admin/stock')) ?>" method="GET" class="income-filter-form">
@@ -236,5 +185,73 @@ require rootPath('includes/admin_header.php');
         </div>
     <?php endif; ?>
 </section>
+
+<div class="app-modal-backdrop" id="stock-modal" hidden role="dialog" aria-modal="true" aria-labelledby="stock-modal-title">
+    <div class="app-modal">
+        <div class="app-modal-header">
+            <h3 id="stock-modal-title"><?= elang('admin.stock.record_title') ?></h3>
+            <button type="button" class="app-modal-close" data-modal-close aria-label="<?= elang('modal.close') ?>">&times;</button>
+        </div>
+        <div class="app-modal-body">
+            <form action="<?= e(siteUrl('/admin/stock')) ?>" method="POST" class="stack-form">
+                <?= csrfInput() ?>
+                <div class="form-group">
+                    <label for="sm_product"><?= elang('cart.product') ?></label>
+                    <select id="sm_product" name="product_id" required>
+                        <option value=""><?= elang('admin.stock.select_product') ?></option>
+                        <?php foreach ($products as $p): ?>
+                            <option value="<?= (int) $p['id'] ?>">
+                                <?= e($p['name']) ?> (<?= elang('admin.products.stock') ?>: <?= (int) $p['stock'] ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sm_type"><?= elang('admin.stock.movement_type') ?></label>
+                        <select id="sm_type" name="type" required>
+                            <?php foreach ($manualTypes as $tKey => $tLabel): ?>
+                                <option value="<?= e($tKey) ?>"><?= e($tLabel) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="sm_supplier"><?= elang('admin.stock.supplier_opt') ?></label>
+                        <select id="sm_supplier" name="supplier_id">
+                            <option value=""><?= elang('admin.stock.none') ?></option>
+                            <?php foreach ($suppliers as $sup): ?>
+                                <option value="<?= (int) $sup['id'] ?>"><?= e($sup['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sm_qty"><?= elang('cart.quantity') ?></label>
+                        <input id="sm_qty" type="number" name="quantity" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sm_cost"><?= elang('admin.stock.unit_cost') ?></label>
+                        <input id="sm_cost" type="number" name="unit_cost" step="0.01" min="0" placeholder="<?= elang('admin.stock.auto_blank') ?>">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="sm_ref"><?= elang('admin.stock.reference') ?></label>
+                        <input id="sm_ref" type="text" name="reference" placeholder="PO-2026-04">
+                    </div>
+                    <div class="form-group">
+                        <label for="sm_notes"><?= elang('admin.suppliers.notes') ?></label>
+                        <input id="sm_notes" type="text" name="notes" placeholder="">
+                    </div>
+                </div>
+                <div class="app-modal-actions">
+                    <button type="button" class="btn btn-secondary" data-modal-close><?= elang('modal.cancel') ?></button>
+                    <button type="submit" class="btn"><?= elang('admin.stock.record_btn') ?></button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 <?php require rootPath('includes/admin_footer.php'); ?>

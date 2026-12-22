@@ -7,11 +7,42 @@ $jsI18n = [
     'orders' => lang('admin.orders'),
     'shoppingCarts' => lang('dash.shopping_carts'),
     'noActivity' => lang('chart.no_activity'),
+    'confirmTitle' => lang('modal.confirm_title'),
+    'confirmDelete' => lang('modal.confirm_delete'),
+    'cancel' => lang('modal.cancel'),
+    'addProductTitle' => lang('admin.products.add_title'),
+    'editProductTitle' => lang('admin.products.edit_title'),
+    'createProductBtn' => lang('admin.products.create_btn'),
+    'updateProductBtn' => lang('admin.products.update_btn'),
+    'addCategoryTitle' => lang('admin.categories.add_new'),
+    'editCategoryTitle' => lang('admin.categories.edit_title'),
+    'createCategoryBtn' => lang('admin.categories.create_btn'),
+    'saveCategoryBtn' => lang('admin.categories.save'),
+    'addSupplierTitle' => lang('admin.suppliers.add'),
+    'editSupplierTitle' => lang('admin.suppliers.edit_title'),
+    'saveSupplierBtn' => lang('admin.suppliers.update_btn'),
 ];
 ?>
         </div>
     </div>
 </div>
+
+<div class="app-modal-backdrop" id="app-confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="app-confirm-title">
+    <div class="app-modal app-modal--sm">
+        <div class="app-modal-body app-confirm-body">
+            <span class="app-confirm-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            </span>
+            <h3 id="app-confirm-title"><?= elang('modal.confirm_title') ?></h3>
+            <p class="muted" id="app-confirm-message"></p>
+            <div class="app-modal-actions app-confirm-actions">
+                <button type="button" class="btn btn-secondary" data-modal-close><?= elang('modal.cancel') ?></button>
+                <button type="button" class="btn btn-danger" id="app-confirm-submit"><?= elang('modal.confirm_delete') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>window.APP_I18N = <?= json_encode($jsI18n, JSON_UNESCAPED_UNICODE) ?>;</script>
 <script src="<?= e(assetUrl('js/app.js')) ?>?v=<?= (int) $scriptVer ?>"></script>
 </body>

@@ -22,12 +22,15 @@ require rootPath('includes/header.php');
         </div>
     </div>
 
-    <?php if (!empty($featuredProducts)): ?>
-        <div class="hero-showcase" aria-label="<?= elang('home.featured_products') ?>">
-            <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-showcase" aria-label="<?= elang('home.featured_products') ?>">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-portrait-frame">
+            <img src="<?= e(assetUrl('images/hero-model.jpg')) ?>" alt="<?= e(APP_NAME) ?>">
+        </div>
+        <?php if (!empty($featuredProducts)): ?>
             <div class="hero-mini-grid">
-                <?php foreach (array_slice($featuredProducts, 0, 4) as $spot): ?>
-                    <a href="<?= e(siteUrl('/products/' . $spot['slug'])) ?>" class="hero-mini-card">
+                <?php foreach (array_slice($featuredProducts, 0, 4) as $idx => $spot): ?>
+                    <a href="<?= e(siteUrl('/products/' . $spot['slug'])) ?>" class="hero-mini-card float-pos-<?= (int) $idx ?>">
                         <div class="hero-mini-img">
                             <img src="<?= e(uploadUrl($spot['image'])) ?>" alt="<?= e($spot['name']) ?>">
                         </div>
@@ -38,8 +41,8 @@ require rootPath('includes/header.php');
                     </a>
                 <?php endforeach; ?>
             </div>
-        </div>
-    <?php endif; ?>
+        <?php endif; ?>
+    </div>
 </section>
 
 <section class="trust-strip card" aria-label="<?= elang('footer.customer_care') ?>">

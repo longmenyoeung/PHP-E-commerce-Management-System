@@ -7,7 +7,10 @@ $productId = isset($pageParams['productId']) ? (int) $pageParams['productId'] : 
 
 if (requestMethod() === 'POST') {
     $action = $pageParams['productAction'] ?? 'store';
-    $redirectTarget = $action === 'update' ? "/admin/products/{$productId}/edit" : '/admin/products/create';
+    $fromModal = postParam('_from_modal') === '1';
+    $redirectTarget = $fromModal
+        ? '/admin/products'
+        : ($action === 'update' ? "/admin/products/{$productId}/edit" : '/admin/products/create');
 
     if (!verifyCsrf()) {
         redirectTo($redirectTarget);
@@ -29,8 +32,12 @@ if (requestMethod() === 'POST') {
     $errors = Product::validate($data, $imageFile);
 
     if (!empty($errors)) {
-        saveOldInput($data);
-        setFlash('errors', $errors);
+        if ($fromModal) {
+            setFlash('error', implode(' ', $errors));
+        } else {
+            saveOldInput($data);
+            setFlash('errors', $errors);
+        }
         redirectTo($redirectTarget);
         return;
     }
@@ -48,7 +55,9 @@ if (requestMethod() === 'POST') {
         redirectTo('/admin/products');
         return;
     } catch (Exception $e) {
-        saveOldInput($data);
+        if (!$fromModal) {
+            saveOldInput($data);
+        }
         setFlash('error', $action === 'update' ? lang('msg.prod_update_err') : lang('msg.prod_create_err'));
         redirectTo($redirectTarget);
         return;
